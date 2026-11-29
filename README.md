@@ -1,4 +1,4 @@
-# ABU Robocon 2027 — Builder Robot (BR) Autonomous Navigation & Simulation Workspace
+# br-software — ABU Robocon 2027 Builder Robot (BR) Software & Simulation
 
 ROS 2 **Jazzy** + Gazebo **Harmonic** (`gz sim 8.x`) simulation, LiDAR mapping, traversability costmap, A\* pathfinding, and full **ABU Robocon 2027 Rulebook V1.1-1 & Appendix V1.1-1** match gameplay workspace for **"The Pursuit of Mustika Nusantara"**.
 
@@ -24,7 +24,7 @@ ROS 2 **Jazzy** + Gazebo **Harmonic** (`gz sim 8.x`) simulation, LiDAR mapping, 
 ## 2. Repository Map
 
 ```text
-robocon2027-br-navigation/
+br-software/
 ├── README.md                                  # Project overview, setup, and usage guide
 ├── docs/
 │   ├── architecture.md                        # High-level interfaces & ROS 2 pipeline
@@ -92,15 +92,13 @@ gz sim --version
 
 ```bash
 mkdir -p ~/robocon_ws/src && cd ~/robocon_ws/src
-git clone https://github.com/jiean2306/br-software.git robocon2027-br-navigation
+git clone https://github.com/jiean2306/br-software.git
 cd ~/robocon_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y || true
 colcon build --symlink-install
 source install/setup.bash
 ```
-
-*(Repository moved on GitHub to `https://github.com/jiean2306/br-software.git`; cloning into `robocon2027-br-navigation` keeps the existing local folder name, or clone directly without the second argument.)*
 
 *(If `colcon` is installed via `pip --user` instead of `apt`, run `export PATH="$HOME/.local/bin:$PATH"` before `colcon build`.)*
 
@@ -111,7 +109,7 @@ cd ~/robocon_ws
 export PATH="$HOME/.local/bin:$PATH"
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
-pytest -v src/robocon2027-br-navigation/packages/br_nav_sandbox/test
+pytest -v src/br-software/packages/br_nav_sandbox/test
 ```
 
 ### Step 3 — Launch Modes (Clean Minimal Window Layouts)
