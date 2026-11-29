@@ -1,0 +1,108 @@
+# BR (Builder Robot) parameters. SI units: metres, kilograms, seconds, N.m.
+#
+# Where the numbers come from:
+#   [CAD]   br-robot/design-notes.md, drive-bom-v8, session-summary/drive-system-inventory.md
+#   [STUDY] br-robot/arm-study/stairs_2d/stairs_plan.py (geometry the climb plan was proved on)
+#   [REVIEW] br-robot/session-summary/design-review-2026-11-17.md
+#   ASSUMED = not in your notes. Please measure / confirm and fix it here, in ONE place.
+#
+# Robot frame: x forward, y left, z up. base_link origin = chassis datum, on the floor
+# when the legs are at u = 0 ("standing").
+robot:
+  mass_kg: 30.9              # [CAD v9] sum of the robot's components in Fusion (field objects excluded). Was 39.9 (v7)
+  com_x: 0.0136              # [CAD v9] mass-weighted COM x of those components, arm stowed (was 0.012 from v4)
+  com_z_base: 0.24           # ASSUMED m: height of the chassis group's COM (arm stowed). Only used by the Gazebo model
+  lower_lift_m: 0.10         # [STUDY] the plan assumes the lower carriage is raised 100 mm while climbing
+
+  wheels:
+    radius: 0.050            # [CAD] 100 mm mecanum
+    width: 0.087             # [CAD v9] bounding box y 186..273
+    mass: 0.49               # [CAD v9] kg per wheel
+    x_front: 0.250           # [STUDY]
+    x_rear: -0.250           # [STUDY]
+    y_half: 0.226            # [CAD v9] wheel centre at y = +-226 mm
+    max_rad_s: 25.0          # ASSUMED ~240 rpm no-load PG45 (design notes: choose 220-260 rpm)
+    motor_tau: 0.08          # ASSUMED sim only: wheel speed first-order lag (s)
+    order: [FL, FR, RL, RR]
+    sign: [1, 1, 1, 1]       # flip an entry if that motor is wired/mounted mirrored. VERIFY on hardware.
+
+  casters:                   # [STUDY] passive, rigid on the chassis
+    front: {x: 0.340, y: 0.075, radius: 0.020, bottom_offset: 0.020}   # [CAD v9] pair at y = +-75 mm
+    rear:  {x: -0.155, y: 0.050, radius: 0.020, bottom_offset: 0.020}  # [CAD v9] pair at y = +-50 mm
+
+  legs:
+    stroke: [-0.025, 0.305]  # [CAD] leg extension u limits. u>0 lowers the wheels (raises the body)
+    latch_slots: [0.0, 0.200, 0.305]   # [CAD] JF-1039B latch holes
+    latch_tol: 0.002         # ASSUMED how close to a hole the pin can drop in
+    latch_travel_s: 0.10     # ASSUMED solenoid stroke time
+    pinion_radius: 0.015     # [CAD] M2 x 15T -> 30 mm pitch diameter
+    efficiency: 0.90         # ASSUMED rack-and-pinion + roller friction
+    torque_rated: 3.0        # [REVIEW C5] M3508 P19 rated
+    torque_fault: 5.0        # ASSUMED hard limit before the sequencer aborts (check the C620 / motor datasheet)
+    max_speed: 0.50          # was 0.25 in the study. The M3508 P19 can do ~0.7 m/s unloaded; limited here by torque. ASSUMED
+    max_accel: 1.5           # ASSUMED m/s^2. Adds m*a to the leg load: watch the torque peaks (rated 3 N.m)
+    hold_time: 0.10          # ASSUMED s the motor holds before the latch is released
+    unit_mass: 4.2           # [CAD v9] kg of one leg unit (moves with the leg)
+    unpowered_drop_speed: 0.30   # ASSUMED sim only: unlatched, unpowered leg collapses under load (review B9)
+
+  # Chassis parts that must clear the terrain: x range in the robot frame and the height of the
+  # part's underside above the chassis datum. [STUDY] BODY list, with the lower lift at 100 mm.
+  body_parts:
+    - {name: chassis,        x0: -0.195, x1: 0.378, z: 0.090}
+    - {name: electronics,    x0: -0.203, x1: 0.203, z: 0.109}
+    - {name: guide_front,    x0: 0.160,  x1: 0.314, z: 0.105}
+    - {name: guide_rear,     x0: -0.314, x1: -0.160, z: 0.105}
+    - {name: lift_frame,     x0: -0.165, x1: 0.165, z: 0.105}
+    - {name: mast,           x0: -0.140, x1: 0.060, z: 0.120}
+    - {name: lower_carriage, x0: -0.275, x1: 0.245, z: 0.146}
+    - {name: lower_jaws,     x0: -0.216, x1: 0.216, z: 0.150}
+
+  # Front VL53L1X time-of-flight sensor (on the BOM). Mounting is ASSUMED: measure it.
+  tof_front: {x: 0.370, z: 0.100, max_range: 4.0, noise_sigma: 0.003}
+
+# Gazebo model (br_gz). The wheels are plain high-friction wheels: forward / backward driving, which is what the climb
+# needs, works; mecanum strafing does NOT (it needs a roller-level model). See br_gz/README.
+gz:
+  world: br_world
+  model: br
+  spawn_z: 0.0005
+  wheel_mu: 1.2
+  wheel_preload: 0.003        # m: press loaded drive wheels down this much (see climb_manager)
+  caster_mu: 0.05
+  terrain_mu: 1.0
+  step_size: 0.002
+  pin_kp: 200000.0           # N/m   latch pin as a stiff spring-damper while it is in a hole (1 mm per 200 N)
+  pin_kd: 2500.0
+  pin_ki: 2000000.0          # N/(m.s) integral so the pin holds exactly at the hole under load
+  pin_max_force: 3000.0      # N
+  motor_kp: 8000.0           # N/m   leg position loop
+  motor_ki: 40000.0          # N/(m.s)
+  motor_kd: 500.0            # N.s/m
+
+# Field. The sim world frame starts at the robot's start pose (x = 0).
+# risers: [x of the riser face, terrain height after it]. Rulebook V1.1: L1 = 0.6 m, L2 = +0.3 m,
+# 4 stairs of 0.15 m rise / 0.30 m tread between the ground and L1.
+terrain:
+  scenario: step_300
+  scenarios:
+    step_300:                # the L1 -> L2 step, 300 mm single riser. The robot starts D0 = 0.4 m in the plan frame.
+      description: "L1 to L2: one 300 mm riser, 0.6 m ahead of the start pose"
+      risers: [[0.6, 0.30]]
+    stairs_4x150:            # ground -> L1 stairs, to SEE that the current design cannot climb them
+      description: "Ground to L1: 4 risers of 150 mm, 300 mm treads (rulebook V1.1)"
+      risers: [[0.6, 0.15], [0.9, 0.30], [1.2, 0.45], [1.5, 0.60]]
+    flat:
+      description: "Flat floor"
+      risers: []
+  field_width: 1.0           # rulebook: stairs / platform width
+
+# Drive limits used by mecanum_drive
+drive:
+  max_linear: 1.0            # m/s on the floor (limited by max_rad_s * radius = 1.25)
+  max_angular: 2.5           # rad/s
+  max_linear_accel: 2.5      # ASSUMED m/s^2 (limited by mecanum traction; tune on the robot)
+  plan_speed: 0.5            # m/s the climb planner assumes for driving
+  max_angular_accel: 5.0     # ASSUMED rad/s^2
+  cmd_timeout: 0.5           # s without a command -> stop
+  raised_leg_threshold: 0.05 # m: any leg above this counts as "body raised"
+  raised_limits: {linear: 0.40, angular: 0.50}   # while the body is raised (the plan was proved at 0.4 m/s)

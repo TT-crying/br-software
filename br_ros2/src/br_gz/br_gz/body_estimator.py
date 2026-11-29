@@ -1,0 +1,134 @@
+"""Body state estimator: BodyState from MEASURED quantities only (chassis pose + leg joint positions).
+
+  sub  /br/gz/odometry            nav_msgs/Odometry   chassis pose from Gazebo (via gz_hw_bridge) (on the robot: odometry corrected by ToF)
+  sub  /joint_states              leg extensions
+  sub  /br/wheel_cmd              to detect a stall (commanded to drive, not moving)
+  pub  /br/body_state             br_interfaces/BodyState
+  pub  /br/tof/front              sensor_msgs/Range   SYNTHETIC: ray-cast against the terrain model (until the
+                                                      Gazebo lidar sensor is added; it needs the rendering engine)
+  pub  TF base_footprint -> base_link   z = measured height
+
+Which supports carry weight is inferred with the same static model the planner uses (br_common.physics), fed with the
+measured chassis x and leg extensions. The real robot will need this node too, fed by its own sensors.
+"""
+import math
+import random
+
+import numpy as np
+import rclpy
+from geometry_msgs.msg import TransformStamped
+from nav_msgs.msg import Odometry
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import JointState, Range
+from std_msgs.msg import Float32MultiArray
+from tf2_ros import TransformBroadcaster
+
+from br_common.params import load_robot, terrain_risers
+from br_common.physics import BodyModel, Terrain
+from br_interfaces.msg import BodyState
+
+
+class BodyEstimator(Node):
+    def __init__(self):
+        super().__init__("body_estimator")
+        self.declare_parameter("scenario", "")
+        cfg = load_robot()
+        scen = self.get_parameter("scenario").value or cfg["terrain"]["scenario"]
+        self.terrain = Terrain(terrain_risers(cfg, scen))
+        self.model = BodyModel(cfg, self.terrain)
+        self.tof = cfg["robot"]["tof_front"]
+        self.r = cfg["robot"]["wheels"]["radius"]
+        self.spawn_z = cfg["gz"]["spawn_z"]
+        self.u = {"front": 0.0, "rear": 0.0}
+        self.pose = None
+        self.vx = 0.0
+        self.cmd_v = 0.0
+        self.stall_t = 0.0
+        self.tf = TransformBroadcaster(self)
+        be = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.create_subscription(Odometry, "/br/gz/odometry", self._on_odom, 20)
+        self.create_subscription(JointState, "/joint_states", self._on_js, 20)
+        self.create_subscription(Float32MultiArray, "/br/wheel_cmd",
+                                 lambda m: setattr(self, "cmd_v", float(np.mean(m.data)) * self.r), 5)
+        self.pub = self.create_publisher(BodyState, "/br/body_state", 10)
+        self.pub_tof = self.create_publisher(Range, "/br/tof/front", be)
+        self.create_timer(0.02, self._tick)
+        self.create_timer(0.1, self._tof)
+        self.get_logger().info("body_estimator ready (scenario %s)" % scen)
+
+    def _on_odom(self, m):
+        p = m.pose.pose
+        q = p.orientation
+        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+        self.pose = (p.position.x, p.position.y, p.position.z, yaw)
+        self.vx = m.twist.twist.linear.x
+
+    def _on_js(self, m):
+        for i, n in enumerate(m.name):
+            if n == "leg_front_joint":
+                self.u["front"] = float(m.position[i])
+            elif n == "leg_rear_joint":
+                self.u["rear"] = float(m.position[i])
+
+    def _tick(self):
+        if self.pose is None:
+            return
+        x, y, z, yaw = self.pose
+        st = self.model.settle(x, dict(self.u))
+        stalled = abs(self.cmd_v) > 0.15 and abs(self.vx) < 0.02
+        self.stall_t = self.stall_t + 0.02 if stalled else 0.0
+        b = BodyState()
+        b.header.stamp = self.get_clock().now().to_msg()
+        b.header.frame_id = "odom"
+        b.x, b.y, b.yaw, b.height = float(x), float(y), float(yaw), float(z)
+        b.terrain_height = float(st.terrain_under)
+        b.loaded = list(st.loaded)
+        b.load_n = [float(st.load_n[k]) for k in ("FW", "RW", "FC", "RC")]
+        b.com_x = float(st.com_x)
+        b.margin_front, b.margin_rear, b.stable = float(st.margin_front), float(st.margin_rear), bool(st.stable)
+        b.clearance_min, b.clearance_part = float(st.clearance_min), st.clearance_part
+        b.blocked = self.stall_t > 0.3
+        b.blocked_by = "stalled (commanded to drive, not moving)" if b.blocked else ""
+        self.pub.publish(b)
+        t = TransformStamped()
+        t.header.stamp = b.header.stamp
+        t.header.frame_id, t.child_frame_id = "base_footprint", "base_link"
+        t.transform.translation.z = float(z)
+        t.transform.rotation.w = 1.0
+        self.tf.sendTransform(t)
+
+    def _tof(self):
+        if self.pose is None:
+            return
+        x, _, z, _ = self.pose
+        xw, zw = x + self.tof["x"], z + self.tof["z"]
+        dist, prev = float("inf"), self.terrain.h0
+        for xr, hr in self.terrain.risers:
+            if xr > xw and min(prev, hr) <= zw <= max(prev, hr):
+                dist = min(dist, xr - xw)
+            prev = hr
+        m = Range()
+        m.header.stamp = self.get_clock().now().to_msg()
+        m.header.frame_id = "tof_front"
+        m.radiation_type, m.field_of_view = Range.INFRARED, 0.47
+        m.min_range, m.max_range = 0.04, float(self.tof["max_range"])
+        m.range = float("inf") if dist > m.max_range else float(max(m.min_range, dist + random.gauss(0, self.tof["noise_sigma"])))
+        self.pub_tof.publish(m)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = BodyEstimator()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

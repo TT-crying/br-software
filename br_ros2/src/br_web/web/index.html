@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>BR Console</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><b>BR</b> console <span id="conn" class="chip off">offline</span></div>
+  <div class="hdr-ctrl">
+    <label>Terrain <select id="scenario"></select></label>
+    <button id="btn-reset" title="Reset simulation to the start pose">Reset sim</button>
+    <button id="btn-estop" class="estop">E-STOP</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel view">
+    <div class="panel-h"><h2>Side view</h2><span id="view-info" class="dim"></span></div>
+    <canvas id="side"></canvas>
+    <div class="legend">
+      <span><i class="sw loaded"></i>carrying weight</span><span><i class="sw free"></i>not loaded</span>
+      <span><i class="sw com"></i>centre of mass</span><span><i class="sw tof"></i>ToF beam</span>
+    </div>
+  </section>
+
+  <section class="panel climb">
+    <div class="panel-h"><h2>Climb</h2><span id="climb-state" class="chip">IDLE</span></div>
+    <div class="row">
+      <label>Plan <select id="plan"></select></label>
+      <label>Speed <input id="speed" type="range" min="0.2" max="1.2" step="0.1" value="1"><output id="speed-o">1.0x</output></label>
+    </div>
+    <div class="row">
+      <button id="btn-climb" class="primary">Start climb</button>
+      <button id="btn-cancel">Cancel</button>
+    </div>
+    <div class="bar"><div id="climb-bar"></div></div>
+    <div id="climb-text" class="dim">idle</div>
+    <ol id="timeline"></ol>
+  </section>
+
+  <section class="panel legs">
+    <div class="panel-h"><h2>Legs</h2><span class="dim">M3508 P19 + latch pin</span></div>
+    <div class="leg-grid">
+      <div class="leg" id="leg-front"></div>
+      <div class="leg" id="leg-rear"></div>
+    </div>
+  </section>
+
+  <section class="panel drive">
+    <div class="panel-h"><h2>Drive</h2><span id="drive-info" class="dim"></span></div>
+    <canvas id="top"></canvas>
+    <div class="row tele">
+      <div class="keys" id="pad">
+        <button data-k="q">Q</button><button data-k="w">W</button><button data-k="e">E</button>
+        <button data-k="a">A</button><button data-k="s">S</button><button data-k="d">D</button>
+      </div>
+      <div class="col">
+        <label>Speed <input id="tele-speed" type="range" min="0.1" max="0.8" step="0.05" value="0.3"><output id="tele-o">0.30 m/s</output></label>
+        <span class="dim">hold W A S D to drive, Q E to turn (keyboard works too)</span>
+      </div>
+    </div>
+    <div class="row">
+      <label>Front leg <input id="tgt-front" type="range" min="-25" max="305" step="5" value="0"><output id="tgt-front-o">0 mm</output></label>
+      <label>Rear leg <input id="tgt-rear" type="range" min="-25" max="305" step="5" value="0"><output id="tgt-rear-o">0 mm</output></label>
+    </div>
+  </section>
+
+  <section class="panel body">
+    <div class="panel-h"><h2>Body and supports</h2></div>
+    <div id="body-grid" class="kv"></div>
+    <canvas id="chart"></canvas>
+    <div class="legend"><span><i class="sw s1"></i>front leg torque</span><span><i class="sw s2"></i>rear leg torque</span><span><i class="sw rated"></i>rated 3 N.m</span><span><i class="sw s3"></i>body height</span></div>
+  </section>
+
+  <section class="panel log">
+    <div class="panel-h"><h2>ROS log</h2><span id="topics" class="dim"></span></div>
+    <div id="log"></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

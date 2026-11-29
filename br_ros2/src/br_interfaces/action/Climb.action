@@ -1,0 +1,13 @@
+# Run a stored climb plan.
+string plan             # e.g. "step_300"
+float32 speed_scale     # 1.0 = plan speeds; <1 slows legs and drive
+---
+bool success
+string message
+float32 duration        # s
+---
+string state
+string phase
+uint32 step
+uint32 total
+float32 progress

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>br_gz</name>
+  <version>0.1.0</version>
+  <description>Gazebo Harmonic port: URDF/world generators, leg-motor + latch model, state estimator</description>
+  <maintainer email="you@example.com">BR software team</maintainer>
+  <license>Apache-2.0</license>
+  <depend>br_common</depend>
+  <depend>br_interfaces</depend>
+  <depend>br_description</depend>
+  <depend>rclpy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>python3-numpy</depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

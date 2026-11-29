@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>br_climb</name>
+  <version>0.1.0</version>
+  <description>Leg manager (latch sequencing) and stair/step climb sequencer</description>
+  <maintainer email="you@example.com">BR software team</maintainer>
+  <license>Apache-2.0</license>
+  <depend>br_common</depend>
+  <depend>br_interfaces</depend>
+  <depend>rclpy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>python3-yaml</depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
