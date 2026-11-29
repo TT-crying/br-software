@@ -13,6 +13,7 @@ measured chassis x and leg extensions. The real robot will need this node too, f
 """
 import math
 import random
+import time
 
 import numpy as np
 import rclpy
@@ -24,8 +25,8 @@ from sensor_msgs.msg import JointState, Range
 from std_msgs.msg import Float32MultiArray
 from tf2_ros import TransformBroadcaster
 
-from br_common.params import load_robot, terrain_risers
-from br_common.physics import BodyModel, Terrain
+from br_common.params import load_robot
+from br_common.physics import BodyModel, make_terrain
 from br_interfaces.msg import BodyState
 
 
@@ -33,16 +34,22 @@ class BodyEstimator(Node):
     def __init__(self):
         super().__init__("body_estimator")
         self.declare_parameter("scenario", "")
+        self.declare_parameter("spawn", [0.0, 0.0, 0.0, 0.0])   # world x, y, floor z, yaw (rad) of the start pose
         cfg = load_robot()
         scen = self.get_parameter("scenario").value or cfg["terrain"]["scenario"]
-        self.terrain = Terrain(terrain_risers(cfg, scen))
+        self.terrain = make_terrain(cfg, scen)           # stepped or a sloped profile (ramp)
         self.model = BodyModel(cfg, self.terrain)
         self.tof = cfg["robot"]["tof_front"]
         self.r = cfg["robot"]["wheels"]["radius"]
         self.spawn_z = cfg["gz"]["spawn_z"]
+        self.spawn = [float(v) for v in self.get_parameter("spawn").value]
+        self.tol = float(cfg["gz"].get("load_tol", 0.004))   # real contacts are soft and legs are a few mm off
         self.u = {"front": 0.0, "rear": 0.0}
         self.pose = None
         self.vx = 0.0
+        self.pitch = 0.0
+        self._last_d = None
+        self._last_t = 0.0
         self.cmd_v = 0.0
         self.stall_t = 0.0
         self.tf = TransformBroadcaster(self)
@@ -58,11 +65,23 @@ class BodyEstimator(Node):
         self.get_logger().info("body_estimator ready (scenario %s)" % scen)
 
     def _on_odom(self, m):
+        """World pose -> the terrain frame the planner uses: x along the start heading, z above the start floor."""
         p = m.pose.pose
         q = p.orientation
-        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
-        self.pose = (p.position.x, p.position.y, p.position.z, yaw)
-        self.vx = m.twist.twist.linear.x
+        x0, y0, z0, yaw0 = self.spawn
+        c, s = math.cos(yaw0), math.sin(yaw0)
+        dx, dy = p.position.x - x0, p.position.y - y0
+        fx, fy, fz = 1 - 2 * (q.y * q.y + q.z * q.z), 2 * (q.x * q.y + q.w * q.z), 2 * (q.x * q.z - q.w * q.y)
+        self.pitch = math.asin(max(-1.0, min(1.0, fz)))               # nose-up elevation of the body x axis
+        yaw = math.atan2(fy, fx) - yaw0
+        self.pose = (dx * c + dy * s, -dx * s + dy * c, p.position.z - z0, (yaw + math.pi) % (2 * math.pi) - math.pi)
+        # speed along the start heading: differentiate the measured position (the odometry twist is in the body frame
+        # or the world frame depending on the plugin, so it cannot be projected blindly)
+        now = time.monotonic()
+        if self._last_d is not None and now > self._last_t:
+            v = (self.pose[0] - self._last_d) / (now - self._last_t)
+            self.vx = 0.7 * self.vx + 0.3 * v
+        self._last_d, self._last_t = self.pose[0], now
 
     def _on_js(self, m):
         for i, n in enumerate(m.name):
@@ -75,13 +94,15 @@ class BodyEstimator(Node):
         if self.pose is None:
             return
         x, y, z, yaw = self.pose
-        st = self.model.settle(x, dict(self.u))
+        slope = getattr(self.terrain, "has_slope", False)
+        st = (self.model.settle_pitch if slope else self.model.settle)(x, dict(self.u), tol=self.tol)
         stalled = abs(self.cmd_v) > 0.15 and abs(self.vx) < 0.02
         self.stall_t = self.stall_t + 0.02 if stalled else 0.0
         b = BodyState()
         b.header.stamp = self.get_clock().now().to_msg()
         b.header.frame_id = "odom"
         b.x, b.y, b.yaw, b.height = float(x), float(y), float(yaw), float(z)
+        b.pitch = float(self.pitch)
         b.terrain_height = float(st.terrain_under)
         b.loaded = list(st.loaded)
         b.load_n = [float(st.load_n[k]) for k in ("FW", "RW", "FC", "RC")]
@@ -95,7 +116,8 @@ class BodyEstimator(Node):
         t.header.stamp = b.header.stamp
         t.header.frame_id, t.child_frame_id = "base_footprint", "base_link"
         t.transform.translation.z = float(z)
-        t.transform.rotation.w = 1.0
+        t.transform.rotation.y = -math.sin(self.pitch / 2.0)        # nose up = rotation about +y by -pitch
+        t.transform.rotation.w = math.cos(self.pitch / 2.0)
         self.tf.sendTransform(t)
 
     def _tof(self):
@@ -103,11 +125,7 @@ class BodyEstimator(Node):
             return
         x, _, z, _ = self.pose
         xw, zw = x + self.tof["x"], z + self.tof["z"]
-        dist, prev = float("inf"), self.terrain.h0
-        for xr, hr in self.terrain.risers:
-            if xr > xw and min(prev, hr) <= zw <= max(prev, hr):
-                dist = min(dist, xr - xw)
-            prev = hr
+        dist = self.terrain.ray_forward(xw, zw)
         m = Range()
         m.header.stamp = self.get_clock().now().to_msg()
         m.header.frame_id = "tof_front"

@@ -10,6 +10,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/BodyState.msg"
   "msg/ClimbStatus.msg"
   "action/Climb.action"
+  "action/NavigateTo.action"
   DEPENDENCIES std_msgs
 )
 ament_package()

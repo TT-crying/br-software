@@ -74,27 +74,175 @@ port on a network when connected to real hardware.
 
 ## Gazebo (Harmonic)
 
-```bash
-sudo apt install ros-jazzy-ros-gz        # one-off, in WSL Ubuntu-24.04 (needs your password)
-```
+Verified: the 300 mm L1 -> L2 climb completes in Gazebo's physics, 3 runs out of 3, **~11.5 s**, ending on L2 at H = 299.9 mm
+with both legs back at 0 (WSL2 Ubuntu 24.04, gz-harmonic 8.15, DART, headless).
+
 ```powershell
 .r.ps1 gz                  # Gazebo window (WSLg) + dashboard at http://localhost:8080
 .r.ps1 gz gui:=false       # headless
 ```
 
-Gazebo replaces `br_sim`; the drive controller, leg manager, climb sequencer and dashboard are unchanged.
+`ros_gz` is NOT needed. `gz_hw_bridge` talks to gz-transport through its Python bindings, and the robot is embedded in the
+world file (URDF -> SDF with `gz sdf -p`). Gazebo replaces `br_sim`; the drive controller, leg manager, climb sequencer and
+dashboard are unchanged.
 
 | Piece | Role |
 |---|---|
-| `gz_urdf.py` | URDF with collisions, masses (CAD v9: 30.9 kg, units and wheels as their own links) and gz plugins |
+| `gz_urdf.py` | URDF with collisions, masses (CAD v9: 30.9 kg, units and wheels as their own links), gz plugins; injects friction into the SDF |
 | `world_gen.py` | SDF world from a `robot.yaml` terrain scenario |
-| `hw_model.py` | Leg motor PI loop + latch pin (spring-damper, jams when released under load, collapses when unpowered) |
-| `gz_hw_bridge.py` | Sends the leg forces / wheel speeds to Gazebo, publishes the `/br/hw/...` feedback |
+| `hw_model.py` | Leg motor PI loop + latch pin (jams when released under load, collapses when unpowered, anti-windup) |
+| `gz_hw_bridge.py` | Runs the leg force loop inside Gazebo's joint-state callback (once per physics step, sim time), publishes `/br/hw/...` |
 | `body_estimator.py` | `BodyState` from measured pose + leg joints (what the real robot needs too). ToF is synthetic |
 
-**Not yet verified against the Gazebo binary** (it was not installed when this was written): everything that does not
-need it is tested (`pytest`: URDF/world validity, mass and COM budget, motor/latch behaviour). Expect to tune on first run:
-`gz.motor_*` gains, wheel/terrain friction, and the 200 Hz force loop over the ROS bridge.
+### What the Gazebo run taught us (not visible in the static model)
 
-**Known limits:** wheels are plain high-friction cylinders, so forward/backward driving (the climb) works but mecanum
-strafing and rotation do not; that needs a roller-level wheel model. The ToF is a model, not a Gazebo sensor.
+1. **A planned "loaded" wheel next to a loaded rigid caster has no traction.** The plan puts a wheel exactly on the surface; if the
+   caster at the same end touches too, the caster takes all the weight and the wheel spins. `climb_manager` now presses such wheels
+   down by `gz.wheel_preload` (3 mm) in drive steps. On the real robot the leg heights will not be mm-exact either: build in preload.
+2. **Caster friction matters.** The casters are fixed spheres in the model; with default friction (mu 1) they drag like skids. URDF drops
+   `<surface><friction>`, so `to_sdf_model` injects it. On the real robot the casters must roll freely.
+3. **Leg torque hits the assumed 5 N.m limit** at the start of the body raise and during the front / rear wheel retractions (the moves
+   where the legs accelerate under load). The climb still completes (the limit only slows the leg) but confirm the real M3508 + C620
+   limit, or lower `legs.max_accel`.
+4. **Leg position loop and startup order.** A stiff pin spring needs the force loop at the physics rate with no latency, and the ROS
+   side must be running before Gazebo starts, or the legs sag onto the casters first (`gz.launch.py` does this).
+
+**Known limits:** wheels are plain high-friction cylinders, so forward/backward driving (the climb) works but mecanum strafing and
+rotation do not; that needs a roller-level wheel model. The ToF is a model, not a Gazebo sensor. Gains and friction values in the
+`gz:` section of `robot.yaml` are tuned for this model, not measured.
+
+## Ramp (ground -> L1)
+
+```powershell
+.r.ps1 sim scenario:=ramp_L1      # then pick plan 'ramp_L1' in the dashboard and press Start climb
+```
+
+* Terrain can now be a polyline (`profile` in `robot.yaml`), so slopes work; the support model solves the chassis **pitch** as
+  well as its height (`BodyModel.settle_pitch`). `BodyState.pitch` is published and the dashboard draws the robot tilted.
+* `plans/ramp_L1.yaml` is hand-written: extend both legs 25 mm (your 2-D study), drive up the 3.5 m ramp, retract the legs.
+* Simulated result: succeeds in ~11 s, pitch 9.9 deg on the slope, chassis clearance never below ~90 mm, leg torque peak ~3.0 N.m.
+* Not yet: the Gazebo estimator (`br_gz/body_estimator.py`) still assumes stepped terrain, so the ramp is simulator-only for now.
+
+### The team's field model (Gazebo)
+
+`worlds/robocon_2027_schematic.sdf` is from github.com/jiean2306/robocon2027-br-navigation (unchanged; the launch file
+alters it only in memory: world name, physics element, and a ground slab under the ramp foot). It holds the whole field, so one
+world covers both climbs:
+
+```powershell
+.r.ps1 gz field:=ramp      # ground -> L1 by the ramp (plan ramp_L1), ~11.5 s
+.r.ps1 gz field:=step      # on L1, up onto L2 (plan step_300): L2 - L1 = 0.9 - 0.6 = 300 mm, ~11.4 s
+```
+
+Both verified headless in Gazebo. The estimator's terrain for the ramp (`field_ramp` in `robot.yaml`) is the surface of that
+SDF's ramp box in the robot's frame; `test_gz_model.py` checks they agree to 2 mm.
+
+**Findings about the schematic field itself** (so the team can fix the model):
+* The ramp is a tilted box: its foot has a **35.5 mm vertical lip** (the box end sticks out above the floor) and its top end is
+  **43 mm above L1**, overhanging L1 by 67 mm. The 25 mm leg extension in the ramp plan clears the lip (rigid casters are only 20 mm
+  radius); without it they would catch on it.
+* The 11 m ground box ends 0.9 m before the foot of its own ramp (y = -5.5 vs the foot at y = -6.38).
+* The README of that repo says the ramp and L2 position are schematic until the official drawing is checked.
+
+## Autonomous driving (`br_nav`): start zone -> ramp -> L1
+
+```powershell
+.r.ps1 nav                                         # simulator + sensors + localiser + planner + mission
+# in another terminal (same WSL):  ros2 service call /br/mission/run_ramp std_srvs/srv/Trigger
+```
+
+Verified end to end headless: navigate 3.7 m from the start pose to the ramp staging pose (arrived 23 mm / 0 deg off in 8 s),
+hand over, climb the ramp (11 s), `DONE`.
+
+| Node | Role |
+|---|---|
+| `field_sensors` | SIM ONLY: synthetic 2-D lidar (`/scan`, 360 beams, 10 Hz) and IMU gyro (`/imu/data`) from the true pose and the team's field model |
+| `localizer` | particle filter (400 particles): wheel odometry for translation, IMU gyro for rotation, lidar likelihood field. Publishes `/br/pose` in the field frame and TF `field -> odom` |
+| `navigator` | action `/br/navigate_to`: A* on an inflated grid, holonomic follower (the robot strafes and keeps facing the goal heading) |
+| `mission` | service `/br/mission/run_ramp`: navigate -> handover -> climb |
+
+Pure-Python core (`field_model`, `lidar_model`, `particle_filter`, `planner`) has no ROS dependency and is covered by
+`src/br_nav/test` including a closed-loop test (plant with a 3% odometry scale error and a gyro bias, three random seeds).
+
+### Measured (offline, same plant): why the lidar matters
+| | true error at the staging pose | yaw |
+|---|---|---|
+| odometry + gyro only | 20-26 cm | up to 3.3 deg |
+| + lidar localisation | 1.4-2.2 cm | 0.1 deg |
+| + lidar, but **no perimeter walls** (only the L1 face and the ramp as features) | ~12 cm (worst 12.5) | |
+
+### Sensor recommendations
+* **2-D lidar (you have it).** Mount it where the casters, the mast and the arm are out of its plane, and where it sees the
+  L1 face from the ground (robot.yaml `nav.lidar`: x 0.30, z 0.30 are ASSUMED). From the ground at that height it sees the
+  L1 face and the ramp wedge starting ~1.4 m up the slope.
+* **IMU (add it, a BNO055/BNO085 is on the BOM).** Wheel odometry on mecanum wheels slips when turning, so the filter takes
+  rotation from the gyro instead. The gyro has its own bias (3 deg of open-loop yaw error over the 3.7 m approach with the
+  assumed 0.003 rad/s), which the lidar removes. The simulated wheel odometry has a 0.01 rad/s yaw error while driving.
+* **Forward ToF (VL53L1X, already assumed).** Keep it: the climb uses it to locate the L2 riser to a few mm.
+* **Distinctive map features.** The lidar pins down distance to the L1 face but not position along it. Without the perimeter
+  fence (the team's schematic has none) the lateral error is ~12 cm. If the real field has no walls, add a second lidar-visible
+  feature on the ground (a post or the start-zone boards) or localise laterally with the camera.
+* **Camera (you have it): not needed for this slice.** It is needed for finding blocks and the Mustika, and could give
+  lateral position from field markings. It will be added with the block pick-up work.
+
+### Limits of this slice
+* Navigation runs on the flat-floor simulator and is **handed over** at the ramp foot (br_sim's terrain is 1-D along x). In Gazebo
+  the whole field is real, but Gazebo's wheels cannot strafe yet, so navigation there needs the mecanum roller model first.
+* Perimeter walls (`nav.walls`), lidar and IMU mounting and noise values are ASSUMED; measure them.
+* Navigation is on the ground floor only. Localising on L1 / L2 (a different map and a pitched robot) is not done.
+
+### Mecanum wheels in Gazebo (roller level)
+
+```powershell
+.r.ps1 gz wheels:=mecanum                 # strafing and rotation work
+.r.ps1 gz nav:=true wheels:=mecanum       # the autonomous mission on the team's field, in Gazebo physics
+```
+
+Each wheel is a hub plus a ring of 16 free-spinning spheres (`gz.rollers`), hinged at 45 deg to the axle. A roller rolls freely
+perpendicular to its hinge and grips along it, so contact physics alone produces mecanum motion; the real-time factor stays 1.0.
+`test_gz_model.py` checks the hinge geometry and that the handedness matches `br_common.kinematics.Mecanum` (this caught a
+sign error: the first version strafed the wrong way).
+
+Measured in Gazebo (flat floor, 3 s commands at 0.3 m/s):
+
+| command | result | ideal |
+|---|---|---|
+| forward | 0.907 / 0.913 m | 0.90 |
+| strafe left / right | +0.894 / -0.900 m | +-0.90 |
+| rotate 0.6 rad/s | 102.1 deg | 103 |
+| diagonal (0.2, 0.2) | (0.595, 0.599) m | (0.60, 0.60) |
+
+Both climbs still work with the rollers: ramp 11.4 s, 300 mm step 11.5 s.
+
+**Autonomous mission in Gazebo** (start zone -> staging pose -> ramp -> L1, `nav:=true`): 6 of 6 isolated runs reach the ramp
+top / L1, arrival at the staging pose 25 mm / 0 deg, no simulator handover (the whole field is real). What the roller model
+exposed, which the idealised wheels hid:
+* **Open-loop mecanum drifts.** Over the 4.5 m ramp the heading drifted +-4 deg and the robot slid sideways up to 0.24 m (the ramp
+  is 1.0 m wide, the robot's wheels reach 0.31 m from its centre line, so ~0.19 m is the limit). `mecanum_drive` now holds the
+  gyro-integrated heading during CLIMB drive commands (`heading_hold`): yaw drift fell to <= 1.1 deg.
+* **Lateral slip remains** (0.00-0.18 m over six runs, worst one 1 cm inside the limit). Wheel odometry and the gyro cannot see it,
+  and a 2-D lidar is unreliable while the chassis is pitched 10 deg on the ramp (its plane hits the slope ~1.6 m ahead). It needs
+  a lateral sensor (side ToF on ramp rails if the real ramp has them, or the camera on the ramp edges). Until then start the
+  climb centred; the staging pose is accurate to ~2.5 cm.
+* **The ramp plan ends open-loop.** Wheel slip makes odometry overestimate, so some runs stop at the ramp's upper end (z 0.58-0.62)
+  rather than clearly on L1. It should verify its end pose (height from the legs / IMU pitch back to level).
+
+**Testing lesson:** nodes of a finished trial can outlive `ros2 launch` (non-daemon threads) and join the next trial's graph: duplicate
+navigators and localizers produced "more than one action server" warnings and impossible poses. Give every trial its own
+`ROS_DOMAIN_ID` and kill leftovers by domain.
+
+### Autostart (no website, no terminal command)
+
+Add `autostart:=true` and the run starts by itself once the simulation is up (after `autostart_delay` seconds, default 8, so you can
+look at the start pose in the Gazebo window). The node exits when the run is finished; everything else keeps running.
+
+```powershell
+.r.ps1 gz field:=step autostart:=true                       # climb L1 -> L2 (300 mm)
+.r.ps1 gz field:=ramp autostart:=true                       # climb the ramp
+.r.ps1 gz nav:=true wheels:=mecanum autostart:=true         # the whole autonomous mission in Gazebo
+.r.ps1 nav autostart:=true                                  # the same on the lightweight simulator
+```
+
+Without `autostart` the Gazebo window shows the robot standing still: Gazebo only simulates physics, the climb and mission are ROS
+nodes. Start them from the dashboard (http://localhost:8080), or `ros2 service call /br/mission/run_ramp std_srvs/srv/Trigger`, or
+`ros2 action send_goal /br/climb br_interfaces/action/Climb "{plan: ramp_L1, speed_scale: 1.0}"`.

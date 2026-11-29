@@ -18,6 +18,7 @@ import rclpy
 from geometry_msgs.msg import Twist, TransformStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
+from sensor_msgs.msg import Imu
 from std_msgs.msg import Bool, Empty, Float32MultiArray, String
 from tf2_ros import TransformBroadcaster
 
@@ -32,6 +33,13 @@ class MecanumDrive(Node):
     def __init__(self):
         super().__init__("mecanum_drive")
         cfg = load_robot()
+        # SIM ONLY: wheel-radius / slip error and gyro-free yaw drift in the wheel odometry, so a localiser has real work
+        self.declare_parameter("odom_scale", 1.0)
+        self.declare_parameter("odom_yaw_bias", 0.0)
+        # Heading hold for CLIMB drive commands (open-loop mecanum drifts in yaw by several degrees over a ramp): needs /imu/data
+        self.declare_parameter("heading_hold", True)
+        self.declare_parameter("heading_hold_kp", 2.0)         # rad/s per rad of heading error
+        self.declare_parameter("heading_hold_max", 0.3)        # rad/s
         w = cfg["robot"]["wheels"]
         self.d = cfg["drive"]
         self.max_w = float(w["max_rad_s"])
@@ -49,6 +57,10 @@ class MecanumDrive(Node):
         self.last = time.monotonic()
         self._odom_t = None
         self.source = "none"
+        self.yaw_imu = 0.0                 # gyro-integrated heading (drifts slowly: only used to hold a heading over a few seconds)
+        self.imu_t = None
+        self.imu_seen = -1e9
+        self.hold_ref = None
 
         self.create_subscription(Twist, "/cmd_vel", self._on_cmd, 5)
         self.create_subscription(Twist, "/br/climb/cmd_vel", self._on_climb, 5)
@@ -57,6 +69,7 @@ class MecanumDrive(Node):
             self.create_subscription(LegState, "/br/leg/%s/state" % n,
                                      lambda m, n=n: self.leg_pos.__setitem__(n, float(m.position)), 5)
         self.create_subscription(DriveState, "/br/wheel_state", self._on_wheels, 10)
+        self.create_subscription(Imu, "/imu/data", self._on_imu, 50)
         self.create_subscription(Empty, "/br/sim/reset_event", self._on_reset, 5)
         self.pub_cmd = self.create_publisher(Float32MultiArray, "/br/wheel_cmd", 10)
         self.pub_odom = self.create_publisher(Odometry, "/odom", 10)
@@ -81,6 +94,13 @@ class MecanumDrive(Node):
         self.out[:] = 0.0
         self._odom_t = None
 
+    def _on_imu(self, m):
+        t = m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
+        if self.imu_t is not None and 0.0 < t - self.imu_t < 0.2:
+            self.yaw_imu += m.angular_velocity.z * (t - self.imu_t)
+        self.imu_t = t
+        self.imu_seen = time.monotonic()
+
     def _on_wheels(self, m):
         """Dead-reckon on the encoder message timestamps (trapezoidal), independent of our control loop."""
         v = np.asarray(m.wheel_vel, dtype=float)
@@ -88,6 +108,8 @@ class MecanumDrive(Node):
         if self._odom_t is not None and 0.0 < t - self._odom_t < 0.2:
             dt = t - self._odom_t
             vx, vy, wz = self.kin.forward(0.5 * (v + self.wheel_vel))
+            k = self.get_parameter("odom_scale").value
+            vx, vy, wz = vx * k, vy * k, wz * k + self.get_parameter("odom_yaw_bias").value * (abs(vx) + abs(vy) > 0.02)
             yaw_mid = self.yaw + 0.5 * wz * dt
             c, s = math.cos(yaw_mid), math.sin(yaw_mid)
             self.x += (vx * c - vy * s) * dt
@@ -124,6 +146,15 @@ class MecanumDrive(Node):
         v = float(np.hypot(target[0], target[1]))
         if v > lin:
             target = np.array([target[0] * lin / v, target[1] * lin / v, target[2]])
+        # heading hold while a CLIMB command drives straight: close the loop on the gyro-integrated heading
+        if (self.source == "climb" and self.get_parameter("heading_hold").value and now - self.imu_seen < 0.5
+                and abs(target[2]) < 0.02 and math.hypot(target[0], target[1]) > 0.05):
+            if self.hold_ref is None:
+                self.hold_ref = self.yaw_imu
+            hmax = self.get_parameter("heading_hold_max").value
+            target[2] += float(np.clip(self.get_parameter("heading_hold_kp").value * (self.hold_ref - self.yaw_imu), -hmax, hmax))
+        else:
+            self.hold_ref = None
         target[2] = float(np.clip(target[2], -ang, ang))
 
         # acceleration limit

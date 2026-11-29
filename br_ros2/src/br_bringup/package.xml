@@ -11,6 +11,9 @@
   <depend>br_climb</depend>
   <depend>br_sim</depend>
   <depend>br_web</depend>
+  <depend>br_interfaces</depend>
+  <depend>rclpy</depend>
+  <depend>std_srvs</depend>
   <depend>robot_state_publisher</depend>
   <depend>rviz2</depend>
   <test_depend>python3-pytest</test_depend>

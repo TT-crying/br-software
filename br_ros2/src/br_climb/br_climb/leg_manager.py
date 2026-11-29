@@ -172,6 +172,13 @@ class LegManager(Node):
             L.motor_en = True            # hold where we are; clear the fault (e-stop cycle or /br/leg/clear_fault) to resume
             return
 
+        # Where the leg IS: while the pin holds it, the hole it sits in (a leg that sags a few mm into its pin right after power-up
+        # is already at that hole; releasing the pin to "correct" it would hand the whole weight to the motor for nothing).
+        at = fb.position
+        if fb.latch_engaged:
+            hole = min(self.lp["latch_slots"], key=lambda s: abs(s - fb.position))
+            if abs(hole - fb.position) <= 0.02:
+                at = hole
         want_move = abs(L.target - L.sp) > 5e-4 or (L.phase == IDLE and abs(L.target - fb.position) > 2e-3)
 
         if L.phase == IDLE:

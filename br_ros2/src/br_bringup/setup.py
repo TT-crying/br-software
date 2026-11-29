@@ -20,7 +20,7 @@ setup(
     license="Apache-2.0",
     entry_points={
         "console_scripts": [
-
+            "autostart = br_bringup.autostart:main",
         ],
     },
 )

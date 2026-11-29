@@ -5,6 +5,7 @@ float32 x               # m   chassis datum along the terrain (world x)
 float32 y
 float32 yaw
 float32 height          # m   body height H above the start floor (0 = standing on the floor)
+float32 pitch           # rad chassis pitch, nose up positive (non-zero on a ramp)
 float32 terrain_height  # m   terrain height under the chassis datum
 string[] loaded         # supports carrying weight, subset of FW RW FC RC
 float32[4] load_n       # N on FW, RW, FC, RC

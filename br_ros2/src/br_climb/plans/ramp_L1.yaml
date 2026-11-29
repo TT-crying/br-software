@@ -1,0 +1,27 @@
+# Hand-written plan (not from the planner): drive up the rulebook ground -> L1 ramp (3.5 m, 600 mm rise, ~9.9 deg).
+# Your 2-D study: keep the legs extended ~25 mm on the ramp so the rigid casters clear the bottom and top transitions.
+name: ramp_L1
+description: Ground to L1 by the 3.5 m ramp
+est_time_s: 14.0
+start_D: 0.0
+verify: false          # the support list is not checked: on a ramp the casters touch intermittently
+terrain: []            # no riser to locate with the ToF
+ops:
+- op: legs
+  D: 0.0
+  H: 0.025
+  loaded: [FW, RW]
+  legs: {front: 0.025, rear: 0.025}
+  note: extend both legs 25 mm for the ramp
+- op: drive
+  D: 4.55
+  H: 0.025
+  loaded: [FW, RW]
+  legs: {front: 0.025, rear: 0.025}
+  note: drive up the ramp onto L1
+- op: legs
+  D: 4.55
+  H: 0.6
+  loaded: [FW, RW]
+  legs: {front: 0.0, rear: 0.0}
+  note: retract the legs, standing on L1

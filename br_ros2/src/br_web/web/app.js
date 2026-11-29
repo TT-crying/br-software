@@ -77,54 +77,62 @@ setInterval(() => {
 let teleActive = false;
 
 // ------------------------------------------------------------------ drawing: side view
-function terrainPts() { const r = (cfg.scenarios[$("scenario").value] || { risers: [] }).risers; return r; }
-function height(x, risers) { let h = 0; for (const [xr, hr] of risers) if (x >= xr) h = hr; return h; }
+// terrain as a polyline of [x, z] points (ramps), built from the risers for stepped scenarios
+function terrainProfile() {
+  const sc = cfg.scenarios[$("scenario").value] || { risers: [] };
+  if (sc.profile) return sc.profile;
+  const pts = [[-6, 0]]; let h = 0;
+  for (const [xr, hr] of sc.risers) { pts.push([xr, h], [xr, hr]); h = hr; }
+  pts.push([12, h]); return pts;
+}
 function drawSide() {
   const [g, W, H] = fit($("side")); g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-  const b = S && S.body; const D = b ? b.x : 0, Hh = b ? b.h : 0;
-  const risers = terrainPts(); const topZ = Math.max(0.9, ...risers.map((r) => r[1] + 0.5));
-  const sc = Math.min(W / 2.6, (H - 40) / topZ); const x0 = D + 0.35 - W / sc / 2; const gy = H - 24;
+  const b = S && S.body; const D = b ? b.x : 0, Hh = b ? b.h : 0, th = b ? (b.pitch || 0) : 0;
+  const prof = terrainProfile(); const topZ = Math.max(0.9, ...prof.map((p) => p[1] + 0.5));
+  const sc = Math.min(W / 2.6, (H - 40) / topZ), x0 = D + 0.35 - W / sc / 2, gy = H - 24;
   const X = (x) => (x - x0) * sc, Y = (z) => gy - z * sc;
-  // terrain
-  g.fillStyle = C.ground; g.beginPath(); g.moveTo(0, H); let h = 0; g.lineTo(0, Y(0));
-  for (const [xr, hr] of risers) { g.lineTo(X(xr), Y(h)); g.lineTo(X(xr), Y(hr)); h = hr; }
-  g.lineTo(W, Y(h)); g.lineTo(W, H); g.closePath(); g.fill(); g.strokeStyle = C.edge; g.lineWidth = 1.5; g.stroke();
-  g.fillStyle = C.dim; g.font = "11px system-ui"; g.textAlign = "left"; h = 0;
-  for (const [xr, hr] of risers) { g.fillText((hr * 1000).toFixed(0) + " mm", X(xr) + 6, Y(hr) - 5); h = hr; }
-  // grid ticks every 0.5 m
+  // terrain polygon
+  g.fillStyle = C.ground; g.beginPath(); g.moveTo(X(prof[0][0] - 10), H); g.lineTo(X(prof[0][0] - 10), Y(prof[0][1]));
+  for (const [px, pz] of prof) g.lineTo(X(px), Y(pz));
+  const last = prof[prof.length - 1]; g.lineTo(X(last[0] + 10), Y(last[1])); g.lineTo(X(last[0] + 10), H); g.closePath(); g.fill();
+  g.strokeStyle = C.edge; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(prof[0][0] - 10), Y(prof[0][1]));
+  for (const [px, pz] of prof) g.lineTo(X(px), Y(pz)); g.lineTo(X(last[0] + 10), Y(last[1])); g.stroke();
+  g.fillStyle = C.dim; g.font = "11px system-ui"; g.textAlign = "left";
+  for (let i = 1; i < prof.length; i++) { const [xa, za] = prof[i - 1], [xb, zb] = prof[i];
+    if (zb > za + 1e-6 && Math.abs(xb - xa) < 1e-6) g.fillText((zb * 1000).toFixed(0) + " mm", X(xb) + 6, Y(zb) - 5);
+    else if (zb > za + 1e-6) g.fillText("ramp " + (Math.atan2(zb - za, xb - xa) * 180 / Math.PI).toFixed(1) + "°", X((xa + xb) / 2) - 30, Y((za + zb) / 2) - 18); }
   for (let m = Math.ceil(x0 * 2) / 2; X(m) < W; m += 0.5) { g.fillStyle = "#3a4651"; g.fillRect(X(m), gy + 2, 1, 6); g.fillStyle = C.dim; g.textAlign = "center"; g.fillText(m.toFixed(1) + " m", X(m), gy + 20); }
   if (!b) { g.fillStyle = C.dim; g.textAlign = "center"; g.fillText("waiting for /br/body_state ...", W / 2, H / 2); return; }
-  const R = cfg.robot, loaded = new Set(b.loaded), legs = S.legs || {};
-  // chassis parts
-  for (const p of R.body_parts) { g.fillStyle = "#44525f"; g.fillRect(X(D + p.x0), Y(Hh + p.z + 0.03), (p.x1 - p.x0) * sc, 0.03 * sc); }
-  g.fillStyle = "#3c4854"; g.fillRect(X(D - 0.14), Y(Hh + 0.65), 0.2 * sc, 0.53 * sc);           // mast
-  // legs + wheels
-  const wr = R.wheels.radius;
+  const R = cfg.robot, loaded = new Set(b.loaded), legs = S.legs || {}, wr = R.wheels.radius;
+  // everything on the robot is drawn in the chassis frame: origin = datum, rotated by the pitch
+  g.save(); g.translate(X(D), Y(Hh)); g.rotate(-th);
+  const bx = (x) => x * sc, bz = (z) => -z * sc;
+  for (const p of R.body_parts) { g.fillStyle = "#44525f"; g.fillRect(bx(p.x0), bz(p.z + 0.03), (p.x1 - p.x0) * sc, 0.03 * sc); }
+  g.fillStyle = "#3c4854"; g.fillRect(bx(-0.14), bz(0.65), 0.2 * sc, 0.53 * sc);               // mast
   for (const [n, xk, sup] of [["front", "x_front", "FW"], ["rear", "x_rear", "RW"]]) {
-    const u = legs[n] ? legs[n].pos : 0, cx = D + R.wheels[xk], zc = Hh - u + wr;
-    g.fillStyle = "#6c7a88"; g.fillRect(X(cx - 0.025), Y(Hh - u + 0.542), 0.05 * sc, 0.542 * sc);
+    const u = legs[n] ? legs[n].pos : 0, cx = R.wheels[xk];
+    g.fillStyle = "#6c7a88"; g.fillRect(bx(cx - 0.025), bz(-u + 0.542), 0.05 * sc, 0.542 * sc);
     const on = loaded.has(sup); g.fillStyle = on ? C.load : "#2a323a"; g.strokeStyle = on ? "#ffd28a" : C.free; g.lineWidth = 2;
-    g.beginPath(); g.arc(X(cx), Y(zc), wr * sc, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.arc(bx(cx), bz(wr - u), wr * sc, 0, 7); g.fill(); g.stroke();
     const a = wheelAng[n === "front" ? 0 : 2]; g.strokeStyle = on ? "#3a2a08" : "#7a8794"; g.beginPath();
-    g.moveTo(X(cx), Y(zc)); g.lineTo(X(cx) + Math.sin(a) * wr * sc * 0.9, Y(zc) + Math.cos(a) * wr * sc * 0.9); g.stroke();
-    if (b.load_n) { const F = b.load_n[n === "front" ? 0 : 1]; if (F > 1) arrow(g, X(cx), Y(Hh - u) - 2, F, C.load); }
+    g.moveTo(bx(cx), bz(wr - u)); g.lineTo(bx(cx) + Math.sin(a) * wr * sc * 0.9, bz(wr - u) + Math.cos(a) * wr * sc * 0.9); g.stroke();
+    if (b.load_n) { const F = b.load_n[n === "front" ? 0 : 1]; if (F > 1) arrow(g, bx(cx), bz(-u) - 2, F, C.load); }
   }
-  for (const [n, c, sup, i] of [["FC", R.casters.front, "FC", 2], ["RC", R.casters.rear, "RC", 3]]) {
-    const cx = D + c.x, zc = Hh + c.bottom_offset + c.radius, on = loaded.has(sup);
-    g.fillStyle = on ? C.load : "#2a323a"; g.strokeStyle = on ? "#ffd28a" : C.free; g.lineWidth = 2;
-    g.beginPath(); g.arc(X(cx), Y(zc), c.radius * sc, 0, 7); g.fill(); g.stroke();
-    if (b.load_n && b.load_n[i] > 1) arrow(g, X(cx), Y(Hh + c.bottom_offset + 2 * c.radius) - 2, b.load_n[i], C.load);
+  for (const [c, sup, i] of [[R.casters.front, "FC", 2], [R.casters.rear, "RC", 3]]) {
+    const on = loaded.has(sup); g.fillStyle = on ? C.load : "#2a323a"; g.strokeStyle = on ? "#ffd28a" : C.free; g.lineWidth = 2;
+    g.beginPath(); g.arc(bx(c.x), bz(c.bottom_offset + c.radius), c.radius * sc, 0, 7); g.fill(); g.stroke();
+    if (b.load_n && b.load_n[i] > 1) arrow(g, bx(c.x), bz(c.bottom_offset) - 2, b.load_n[i], C.load);
   }
-  // COM
-  g.fillStyle = "#fff"; g.beginPath(); g.arc(X(b.com_x), Y(Hh + 0.2), 5, 0, 7); g.fill();
-  g.strokeStyle = "#000"; g.lineWidth = 1; g.beginPath(); g.arc(X(b.com_x), Y(Hh + 0.2), 5, 0, 7); g.stroke();
-  // ToF beam
-  if (S.tof) { const sx = D + R.tof_front.x, sz = Hh + R.tof_front.z; g.strokeStyle = C.tof; g.setLineDash([4, 3]); g.lineWidth = 1.5;
-    g.beginPath(); g.moveTo(X(sx), Y(sz)); g.lineTo(X(sx + S.tof), Y(sz)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(bx(R.com_x), bz(R.com_z_base || 0.24), 5, 0, 7); g.fill();
+  g.strokeStyle = "#000"; g.lineWidth = 1; g.beginPath(); g.arc(bx(R.com_x), bz(R.com_z_base || 0.24), 5, 0, 7); g.stroke();
+  g.restore();
+  // ToF beam: horizontal in the world, from the (pitched) sensor position
+  if (S.tof) { const t = R.tof_front, sx = D + t.x * Math.cos(th) - t.z * Math.sin(th), sz = Hh + t.x * Math.sin(th) + t.z * Math.cos(th);
+    g.strokeStyle = C.tof; g.setLineDash([4, 3]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(sx), Y(sz)); g.lineTo(X(sx + S.tof), Y(sz)); g.stroke(); g.setLineDash([]);
     g.fillStyle = C.tof; g.textAlign = "left"; g.fillText((S.tof * 1000).toFixed(0) + " mm", X(sx + S.tof / 2) - 14, Y(sz) - 6); }
   if (b.blocked) { g.fillStyle = "rgba(229,83,75,.25)"; g.fillRect(0, 0, W, H); g.fillStyle = "#ffb0aa"; g.font = "bold 14px system-ui"; g.textAlign = "center";
     g.fillText("BLOCKED by terrain (" + b.blocked_by + ")", W / 2, 22); }
-  $("view-info").textContent = `x ${(D * 1000).toFixed(0)} mm   H ${(Hh * 1000).toFixed(0)} mm   terrain ${(b.terrain * 1000).toFixed(0)} mm`;
+  $("view-info").textContent = `x ${(D * 1000).toFixed(0)} mm   H ${(Hh * 1000).toFixed(0)} mm   pitch ${(th * 180 / Math.PI).toFixed(1)}°   terrain ${(b.terrain * 1000).toFixed(0)} mm`;
 }
 function arrow(g, x, y, F, col) { const L = Math.min(46, 8 + F / 8); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2;
   g.beginPath(); g.moveTo(x, y - L); g.lineTo(x, y - 3); g.stroke(); g.beginPath(); g.moveTo(x - 4, y - 8); g.lineTo(x, y - 2); g.lineTo(x + 4, y - 8); g.fill(); }

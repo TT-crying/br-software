@@ -35,7 +35,7 @@ from visualization_msgs.msg import Marker, MarkerArray
 
 from br_common.kinematics import Mecanum
 from br_common.params import load_robot, terrain_risers
-from br_common.physics import BodyModel, Terrain, G
+from br_common.physics import BodyModel, G, make_terrain
 from br_interfaces.msg import BodyState, DriveState, LegHw
 
 LEGS = ("front", "rear")
@@ -124,7 +124,7 @@ class SimNode(Node):
     # ---------------------------------------------------------------- setup
     def _set_scenario(self, name):
         self.scenario = name
-        self.terrain = Terrain(terrain_risers(self.cfg, name))
+        self.terrain = make_terrain(self.cfg, name)
         self.model = BodyModel(self.cfg, self.terrain)
 
     def _u(self):
@@ -252,18 +252,25 @@ class SimNode(Node):
         D_new = self.D + (vx * math.cos(self.yaw) - vy * math.sin(self.yaw)) * dt
         # driving cannot lift the body: if the new x would need a higher rest height than the SAME leg
         # positions give at the current x, the chassis / a wheel has run into the terrain
-        base_h = self.model.settle(self.D, u).height
-        tent = self.model.settle(D_new, u)
-        if tent.height > base_h + 0.002:
-            self.blocked = True
-            self.blocked_by = max(tent.bounds, key=tent.bounds.get)
+        if self.terrain.has_slope:
+            # on a ramp the body rises as it advances: that is fine up to a slope of 0.6 (31 deg); a wall is not
+            tent = self.model.settle(D_new, u)
+            hit = (not tent.valid) or tent.height > self.st.height + 0.6 * abs(D_new - self.D) + 0.012
+            who = "terrain (no rest pose)" if not tent.valid else "a wall"
         else:
-            self.blocked = False
-            self.blocked_by = ""
+            base_h = self.model.settle(self.D, u).height
+            tent = self.model.settle(D_new, u)
+            hit = tent.height > base_h + 0.002
+            who = max(tent.bounds, key=tent.bounds.get) if hit else ""
+        if hit:
+            self.blocked, self.blocked_by = True, who
+            self.st = self.model.settle(self.D, u)
+        else:
+            self.blocked, self.blocked_by = False, ""
             self.D = D_new
             self.y += (vx * math.sin(self.yaw) + vy * math.cos(self.yaw)) * dt
+            self.st = tent if self.terrain.has_slope else self.model.settle(self.D, u)
         self.yaw += wz * dt
-        self.st = self.model.settle(self.D, u)
 
         if self._tick_n % 2 == 0:
             self._publish(now)
@@ -286,6 +293,7 @@ class SimNode(Node):
         b.header.frame_id = "odom"
         b.x, b.y, b.yaw = float(self.D), float(self.y), float(self.yaw)
         b.height = float(st.height)
+        b.pitch = float(st.pitch)
         b.terrain_height = float(st.terrain_under)
         b.loaded = list(st.loaded)
         b.load_n = [float(st.load_n[k]) for k in ("FW", "RW", "FC", "RC")]
@@ -319,20 +327,16 @@ class SimNode(Node):
         t.header.frame_id = "base_footprint"
         t.child_frame_id = "base_link"
         t.transform.translation.z = float(st.height)
-        t.transform.rotation.w = 1.0
+        t.transform.rotation.y = -math.sin(st.pitch / 2.0)     # nose up = rotation about +y by -pitch
+        t.transform.rotation.w = math.cos(st.pitch / 2.0)
         self.tf.sendTransform(t)
 
     def _publish_tof(self, now):
         c = self.tof_cfg
-        xw = self.D + c["x"]
-        zw = self.st.height + c["z"]
-        dist = float("inf")
-        prev = self.terrain.h0
-        for xr, hr in self.terrain.risers:
-            lo_h, hi_h = min(prev, hr), max(prev, hr)
-            if xr > xw and lo_h <= zw <= hi_h:
-                dist = min(dist, xr - xw)
-            prev = hr
+        th = self.st.pitch
+        xw = self.D + c["x"] * math.cos(th) - c["z"] * math.sin(th)
+        zw = self.st.height + c["x"] * math.sin(th) + c["z"] * math.cos(th)
+        dist = self.terrain.ray_forward(xw, zw)         # horizontal beam
         m = Range()
         m.header.stamp = now.to_msg()
         m.header.frame_id = "tof_front"
@@ -349,6 +353,26 @@ class SimNode(Node):
     def _publish_markers(self):
         ma = MarkerArray()
         W = float(self.cfg["terrain"]["field_width"])
+        if self.terrain.has_slope:
+            for i, ((xa, za), (xb, zb)) in enumerate(zip(self.terrain.pts[:-1], self.terrain.pts[1:])):
+                if xb - xa < 1e-9:
+                    continue
+                m = Marker()
+                m.header.frame_id = "odom"
+                m.ns, m.id, m.type, m.action = "field", i, Marker.CUBE, Marker.ADD
+                length = math.hypot(xb - xa, zb - za)
+                ang = -math.atan2(zb - za, xb - xa)                # rotation about +y: rising segment = negative angle
+                m.pose.position.x, m.pose.position.z = (xa + xb) / 2.0, (za + zb) / 2.0 - 0.01
+                m.pose.orientation.y, m.pose.orientation.w = math.sin(ang / 2.0), math.cos(ang / 2.0)
+                m.scale.x, m.scale.y, m.scale.z = length, W, 0.02
+                m.color.r, m.color.g, m.color.b, m.color.a = 0.5, 0.6, 0.75, 0.95
+                ma.markers.append(m)
+            clear = Marker()
+            clear.header.frame_id = "odom"
+            clear.ns, clear.id, clear.action = "field", 99, Marker.DELETEALL
+            self.pub_markers.publish(MarkerArray(markers=[clear]))
+            self.pub_markers.publish(ma)
+            return
         edges = [(-1.5, self.terrain.h0)] + [(x, h) for x, h in self.terrain.risers]
         for i, (x0, h) in enumerate(edges):
             x1 = edges[i + 1][0] if i + 1 < len(edges) else x0 + 1.6

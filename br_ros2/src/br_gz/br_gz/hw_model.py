@@ -32,6 +32,7 @@ class LegHwModel:
         self.r = float(lp["pinion_radius"])
         self.eta = float(lp["efficiency"])
         self.f_max = float(lp["torque_fault"]) * self.eta / self.r      # N the motor can give
+        self.lo, self.hi = lp["stroke"]
         self.kp, self.ki, self.kd = gz["motor_kp"], gz["motor_ki"], gz["motor_kd"]
         self.pkp, self.pkd, self.pmax = gz["pin_kp"], gz["pin_kd"], gz["pin_max_force"]
         self.pki = gz.get("pin_ki", 2.0e6)
@@ -53,6 +54,9 @@ class LegHwModel:
         if not self.started:             # power-up: the spring pin is in a hole only if the leg happens to be on one
             self.started = True
             s0 = self.nearest_slot(u)
+            # The leg sags a few mm under the robot's weight before this loop takes over (the physics runs while ROS and the GUI are
+            # still starting), so power-up uses a wider catch range than the normal latching tolerance: the spring pin is chamfered
+            # and pulls the leg into the hole.
             self.engaged, self.slot = abs(u - s0) <= self.tol, s0
         enable = enable and powered
         if not powered:
@@ -90,10 +94,17 @@ class LegHwModel:
         if enable:
             if self.engaged:
                 self.integ = f_pin                              # bumpless handover: follow what the pin carries
-                f_motor = 0.0 if abs(sp - u) < 0.003 else self.kp * (sp - u)   # a jam: the motor fights its own pin
+                # While the command is the hole the pin holds, the motor adds nothing, even if the leg sags a few mm into the pin
+                # (that happens for a moment after power-up, while the pin's integrator loads up). Only a command AWAY from the hole
+                # is a jam: the motor fights its own pin.
+                f_motor = 0.0 if abs(sp - self.slot) < 0.003 else self.kp * (sp - u)
             else:
                 err = sp - u
-                self.integ += self.ki * err * dt
+                at_stop = (u <= self.lo + 2e-4 and err < 0) or (u >= self.hi - 2e-4 and err > 0)
+                if at_stop:
+                    self.integ *= max(0.0, 1.0 - 10.0 * dt)      # anti-windup: the stop is carrying it, let the integrator unwind
+                else:
+                    self.integ += self.ki * err * dt
                 self.integ = max(-self.f_max, min(self.f_max, self.integ))
                 f_motor = self.kp * err + self.integ - self.kd * v
                 f_motor = max(-self.f_max, min(self.f_max, f_motor))
@@ -101,5 +112,5 @@ class LegHwModel:
             self.integ = 0.0
         # while the pin carries the load the motor adds nothing; once it is out the motor does
         force = f_pin + (f_motor if not self.engaged else max(-self.f_max, min(self.f_max, f_motor)))
-        torque = abs(f_motor if not self.engaged else (f_motor if abs(sp - u) >= 0.003 else 0.0)) * self.r / self.eta
+        torque = abs(f_motor if not self.engaged else (f_motor if abs(sp - self.slot) >= 0.003 else 0.0)) * self.r / self.eta
         return LegOut(force=force, torque=torque, engaged=self.engaged, jammed=self.jammed, motor_enabled=enable)

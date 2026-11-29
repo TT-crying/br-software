@@ -340,7 +340,7 @@ class ClimbManager(Node):
                     self._drive_to(gh, float(op["D"]), speed, label)
                 self._wait(gh, self._legs_done, 15.0, "legs (%s)" % label)
                 self._sleep_check(gh, 0.03)
-                if self.get_parameter("verify_supports").value:
+                if self.get_parameter("verify_supports").value and plan.get("verify", True):
                     self._verify(gh, op)
             dur = time.monotonic() - self._t0
             self._stop_drive()

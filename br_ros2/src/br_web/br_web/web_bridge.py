@@ -51,6 +51,7 @@ class Bridge(Node):
         super().__init__("web_bridge")
         self.declare_parameter("port", 8080)
         self.declare_parameter("host", "127.0.0.1")
+        self.declare_parameter("scenario", "")      # the scenario the simulator is running (set by the launch file)
         self.cfg = load_robot()
         self.lock = threading.Lock()
         self.s = {"body": None, "legs": {}, "wheels": None, "odom": None, "climb": None, "tof": None,
@@ -112,7 +113,7 @@ class Bridge(Node):
         b = s["body"]
         out = {"t": time.time(), "estop": s["estop"], "drive": s["drive"]}
         if b:
-            out["body"] = {"x": b.x, "y": b.y, "yaw": b.yaw, "h": b.height, "terrain": b.terrain_height,
+            out["body"] = {"x": b.x, "y": b.y, "yaw": b.yaw, "h": b.height, "pitch": b.pitch, "terrain": b.terrain_height,
                            "loaded": [str(v) for v in b.loaded], "load_n": [float(v) for v in b.load_n], "com_x": b.com_x,
                            "mf": b.margin_front, "mr": b.margin_rear, "stable": b.stable,
                            "clear": b.clearance_min, "clear_part": b.clearance_part,
@@ -198,8 +199,9 @@ class Bridge(Node):
         plans = sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(pdir, "*.yaml")))
         t = self.cfg["terrain"]
         return {"robot": self.cfg["robot"], "drive": self.cfg["drive"], "plans": plans,
-                "scenarios": {k: {"description": v["description"], "risers": v["risers"]} for k, v in t["scenarios"].items()},
-                "scenario": t["scenario"]}
+                "scenarios": {k: {"description": v["description"], "risers": v["risers"], "profile": v.get("profile")}
+                      for k, v in t["scenarios"].items()},
+                "scenario": self.get_parameter("scenario").value or t["scenario"]}
 
     def plan(self, name):
         pdir = os.path.join(share_dir("br_climb") or "", "plans")

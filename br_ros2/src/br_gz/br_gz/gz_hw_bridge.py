@@ -10,14 +10,20 @@ Talks to Gazebo directly through gz-transport's Python bindings (no ros_gz_bridg
 The leg force loop (motor + latch pin, br_gz/hw_model.py) runs inside the Gazebo joint-state callback, once per
 physics step, using simulation time.
 """
+import threading
+import time
+
 import numpy as np
 import rclpy
+from gz.msgs10.boolean_pb2 import Boolean
 from gz.msgs10.double_pb2 import Double
 from gz.msgs10.model_pb2 import Model
 from gz.msgs10.odometry_pb2 import Odometry as GzOdometry
+from gz.msgs10.world_control_pb2 import WorldControl
 from gz.transport13 import Node as GzNode
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Bool, Float32, Float32MultiArray
 
@@ -80,6 +86,28 @@ class GzHwBridge(Node):
         self.pub_odom = self.create_publisher(Odometry, "/br/gz/odometry", 10)
         self.create_timer(1.0 / self.RATE, self._tick)
         self.get_logger().info("gz_hw_bridge ready; the leg force loop runs once per Gazebo physics step. Waiting for joint states...")
+        # PAUSED START: with `unpause:=true` the launch file starts Gazebo paused. This node releases it only when it is ready, so the
+        # leg controller acts from the very first physics step (the legs otherwise sag ~5 mm onto the latch pin before it takes over).
+        self.declare_parameter("unpause", False)
+        if self.get_parameter("unpause").value:
+            self.pub_running = self.create_publisher(
+                Bool, "/br/gz/running", QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
+            threading.Thread(target=self._unpause, daemon=True).start()
+
+    def _unpause(self):
+        req = WorldControl()
+        req.pause = False
+        t0 = time.monotonic()
+        wname = self.gz["world"]
+        while rclpy.ok():
+            # wait for the first joint state (published while paused) or give up waiting after 10 s
+            if self.have_js or time.monotonic() - t0 > 10.0:
+                ok, rep = self.gzn.request("/world/%s/control" % wname, req, WorldControl, Boolean, 1000)
+                if ok and rep.data:
+                    self.get_logger().info("Gazebo unpaused (joint states %s)" % ("received" if self.have_js else "NOT received: timed out"))
+                    self.pub_running.publish(Bool(data=True))       # autostart waits for this: the physics is really running now
+                    return
+            time.sleep(0.3)
 
     # ---------------------------------------------------------------- Gazebo callbacks
     def _gz_joint_state(self, msg):

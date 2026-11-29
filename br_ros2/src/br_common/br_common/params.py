@@ -29,3 +29,11 @@ def terrain_risers(cfg, scenario=None):
     if name not in t["scenarios"]:
         raise KeyError("unknown terrain scenario %r, have %s" % (name, list(t["scenarios"])))
     return [(float(x), float(h)) for x, h in t["scenarios"][name]["risers"]]
+
+
+def terrain_profile(cfg, scenario=None):
+    """[(x, z), ...] polyline for scenarios that define one (ramps), else None."""
+    t = cfg["terrain"]
+    name = scenario or t["scenario"]
+    prof = t["scenarios"][name].get("profile")
+    return [(float(x), float(z)) for x, z in prof] if prof else None

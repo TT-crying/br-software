@@ -32,7 +32,7 @@ def generate_launch_description():
         Node(package="br_drive", executable="mecanum_drive", output="screen"),
         Node(package="br_climb", executable="leg_manager", output="screen"),
         Node(package="br_climb", executable="climb_manager", output="screen"),
-        Node(package="br_web", executable="web_bridge", parameters=[{"port": port}], output="screen",
+        Node(package="br_web", executable="web_bridge", parameters=[{"port": port, "scenario": scenario}], output="screen",
              condition=IfCondition(LaunchConfiguration("web"))),
         Node(package="rviz2", executable="rviz2", arguments=["-d", rviz_cfg], output="log",
              condition=IfCondition(LaunchConfiguration("rviz"))),

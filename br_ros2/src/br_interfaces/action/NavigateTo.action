@@ -1,0 +1,17 @@
+# Drive to a pose in the field frame (the team's Gazebo world).
+float32 x
+float32 y
+float32 yaw             # rad; a mecanum robot keeps facing this the whole way
+float32 xy_tolerance    # m   (0 = use the configured default)
+float32 yaw_tolerance   # rad (0 = default)
+---
+bool success
+string message
+float32 final_xy_error
+float32 final_yaw_error
+float32 duration
+---
+string state            # PLANNING | FOLLOWING | ALIGNING
+float32 distance_to_goal
+float32 yaw_error
+float32 speed

@@ -51,7 +51,18 @@ PKGS = {
              "body_estimator = br_gz.body_estimator:main",
              "print_world = br_gz.world_gen:main",
              "print_gz_urdf = br_gz.gz_urdf:main"],
-        data=[("launch", ["launch/*.py"])],
+        data=[("launch", ["launch/*.py"]), ("worlds", ["worlds/*.sdf"]),
+              ("meshes/cad_v9", ["meshes/cad_v9/*"])],
+    ),
+    "br_nav": dict(
+        desc="Autonomous navigation: field model, synthetic lidar/IMU, particle-filter localiser, A* planner, holonomic follower",
+        deps=["br_common", "br_gz", "br_interfaces", "rclpy", "rclpy_action", "geometry_msgs", "nav_msgs", "std_msgs",
+              "std_srvs", "sensor_msgs", "tf2_ros", "python3-numpy"],
+        eps=["field_sensors = br_nav.field_sensors:main",
+             "localizer = br_nav.localizer:main",
+             "navigator = br_nav.navigator:main",
+             "mission = br_nav.mission:main"],
+        data=[],
     ),
     "br_web": dict(
         desc="Interactive web dashboard (HTTP + server-sent events, no extra dependencies)",
@@ -62,8 +73,9 @@ PKGS = {
     ),
     "br_bringup": dict(
         desc="Launch files for the BR simulation and (later) hardware",
-        deps=["br_common", "br_description", "br_drive", "br_climb", "br_sim", "br_web", "robot_state_publisher", "rviz2"],
-        eps=[],
+        deps=["br_common", "br_description", "br_drive", "br_climb", "br_sim", "br_web", "br_interfaces", "rclpy",
+              "std_srvs", "robot_state_publisher", "rviz2"],
+        eps=["autostart = br_bringup.autostart:main"],
         data=[("launch", ["launch/*.py"])],
     ),
 }
