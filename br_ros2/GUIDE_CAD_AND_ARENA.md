@@ -293,3 +293,29 @@ Then measure the pin load when the leg unlatches, to see whether 5 N.m can reall
 Section 8's hypothesis (odometry slip) was wrong; see `ENGINEER_HANDBOOK.md` section 10. The cause was the heading: the plan's distance
 was measured along odom x, but the robot faces the opposite way at the ramp. `climb_manager.py` now measures along the heading at plan start.
 Verified headless: `.r.ps1 gz nav:=true wheels:=mecanum autostart:=true` ends with `DONE arrived on L1` and the robot on the transfer area.
+
+---
+
+## 13. Chained mission: ground -> ramp -> cross L1 -> climb L2
+
+`.r.ps1 gz nav:=true wheels:=mecanum autostart:=true` now runs the whole route (the launch passes `chain:=true` to the mission node):
+
+1. `NAVIGATING` to the ramp staging pose, `CLIMBING plan ramp_L1`, `RAMP_DONE on the transfer area`
+2. `CROSSING_L1` in four moves (`mission._goto`, a P controller on the true pose `/br/nav/truth`, body-frame velocities so the mecanum base strafes):
+   centre on the transfer area (y = -1.30) -> strafe east to x = -2.30 -> turn to face east -> stage at (-2.1, -0.8), 0.6 m before the L2 edge.
+   The numbers are in `robot.yaml` under `nav.chain`.
+3. The mission publishes `/br/gz/terrain` (`body_estimator` swaps its terrain model to `step_300` and re-anchors it at the step) and `/br/nav/origin`,
+   then sends the Climb action `step_300`. End state: `DONE on Level 2`.
+
+**Bug found while chaining (intermittent, about 1 run in 3):** the robot drove up the ramp, then slid sideways off the ramp's west edge and the mission
+failed with `could not reach [-3.5, -1.3, -1.57]`. How it was found, because the method is the lesson:
+
+- The failure was NOT in the new code. Recording `/br/nav/truth`, `/cmd_vel`, `/br/wheel_cmd` and `/odom` together showed the wheels turning forward
+  (odometry said "driving south") while the chassis really moved north-west: the wheels were slipping.
+- The cause was earlier: `climb_manager` measured the ramp distance from WHEEL odometry. On the ramp the wheels slip, so odometry over-reads and the
+  climb reported DONE with the robot only 4.18 m up (plan: 4.55 m), straddling the ramp/platform seam, where it then slid back down.
+- Fix: `climb_manager` now measures distance from the chassis position in `/br/body_state` (parameter `use_body_pose`, default true; in the simulator
+  that is Gazebo's real pose, on the robot it is odometry corrected by the ToF sensor). Wheel odometry is only the fallback.
+- Result: 4 of 4 full chained runs ended with `DONE on Level 2`.
+
+Lesson: never trust wheel odometry for "have I arrived"; use a second, independent measurement of position wherever the wheels can slip.

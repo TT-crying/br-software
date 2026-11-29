@@ -4,10 +4,33 @@ ABU Robocon 2027 Builder Robot. ROS 2 Jazzy on Ubuntu 24.04 in WSL2. Source live
 mirrors it to `~/br_ws` in WSL because building on `/mnt/c` is slow.
 
 ```powershell
-.\br.ps1 test        # 14 unit tests
+.\br.ps1 build       # sync to WSL + colcon build
+.\br.ps1 test        # sync to WSL + 65 unit tests (expect "65 passed")
 .\br.ps1 sim         # build + run; open http://localhost:8080
 .\br.ps1 sim scenario:=stairs_4x150 rviz:=true
 ```
+
+## Match strategy (as told by the team; the software is built to follow it)
+
+Two robots: the **TR** (transfer robot, not built yet) fetches blocks and puts them in the **transfer area**; the **BR** (builder robot,
+this workspace) only takes them from there and builds. The BR never goes to the block storage itself.
+
+Opening sequence:
+
+1. The TR carries 3 blocks at a time, but for speed in the opening it carries only **2**. It takes 2 **Earth** blocks, already
+   pre-stacked, and puts them in the transfer area, so the BR does not have to stack them again. It repeats this once for the second tower.
+2. The TR then fetches 2 **Sky** blocks and puts them in the transfer area.
+3. The BR takes the first Earth stack and puts it on one tower, takes the second stack and puts it on the other tower (the tower
+   nearest to it; it does not have to be on Level 2), then takes the Sky blocks and completes the first 2 towers.
+4. The TR hands over the **Mustika ball** and the BR places it on the Mustika tower.
+5. Later the TR takes **3 blocks at once** (Earth and Sky) and the BR places them.
+
+Simulation priority: place the later blocks on **Level 2**, so the run exercises the ramp, crossing L1 and the L1 -> L2 step with a load,
+going up and down.
+
+What this means for the software (gripper design in `GRIPPER_DESIGN.md`): one fixed pick-up pose at the transfer area, a "holding"
+state while driving and climbing, and a place action at a tower. Open questions (not decided, no numbers invented): block size and
+weight, the grasp type, the tower positions, and what "Mustika tower" placement needs (height, tolerance).
 
 ## What is in it
 
@@ -78,8 +101,8 @@ Verified: the 300 mm L1 -> L2 climb completes in Gazebo's physics, 3 runs out of
 with both legs back at 0 (WSL2 Ubuntu 24.04, gz-harmonic 8.15, DART, headless).
 
 ```powershell
-.r.ps1 gz                  # Gazebo window (WSLg) + dashboard at http://localhost:8080
-.r.ps1 gz gui:=false       # headless
+.\br.ps1 gz                  # Gazebo window (WSLg) + dashboard at http://localhost:8080
+.\br.ps1 gz gui:=false       # headless
 ```
 
 `ros_gz` is NOT needed. `gz_hw_bridge` talks to gz-transport through its Python bindings, and the robot is embedded in the
@@ -107,35 +130,52 @@ dashboard are unchanged.
 4. **Leg position loop and startup order.** A stiff pin spring needs the force loop at the physics rate with no latency, and the ROS
    side must be running before Gazebo starts, or the legs sag onto the casters first (`gz.launch.py` does this).
 
-**Known limits:** wheels are plain high-friction cylinders, so forward/backward driving (the climb) works but mecanum strafing and
-rotation do not; that needs a roller-level wheel model. The ToF is a model, not a Gazebo sensor. Gains and friction values in the
+**Known limits:** with the default `wheels:=plain` the wheels are high-friction cylinders, so forward/backward driving (the climb)
+works but strafing and rotation do not; use `wheels:=mecanum` (roller-level model, below) for those. The ToF is a model, not a Gazebo sensor. Gains and friction values in the
 `gz:` section of `robot.yaml` are tuned for this model, not measured.
 
 ## Ramp (ground -> L1)
 
 ```powershell
-.r.ps1 sim scenario:=ramp_L1      # then pick plan 'ramp_L1' in the dashboard and press Start climb
+.\br.ps1 sim scenario:=ramp_L1      # then pick plan 'ramp_L1' in the dashboard and press Start climb
 ```
 
 * Terrain can now be a polyline (`profile` in `robot.yaml`), so slopes work; the support model solves the chassis **pitch** as
   well as its height (`BodyModel.settle_pitch`). `BodyState.pitch` is published and the dashboard draws the robot tilted.
 * `plans/ramp_L1.yaml` is hand-written: extend both legs 25 mm (your 2-D study), drive up the 3.5 m ramp, retract the legs.
 * Simulated result: succeeds in ~11 s, pitch 9.9 deg on the slope, chassis clearance never below ~90 mm, leg torque peak ~3.0 N.m.
-* Not yet: the Gazebo estimator (`br_gz/body_estimator.py`) still assumes stepped terrain, so the ramp is simulator-only for now.
+* The Gazebo estimator (`br_gz/body_estimator.py`) also handles the ramp now (terrain `field_ramp`, see the Gazebo sections below).
 
-### The team's field model (Gazebo)
+### The team's real arena and the CAD visuals (Gazebo, current default)
+
+`gz.field_world` in `robot.yaml` is now **`robocon_2027_arena.sdf`**, the team's exact arena 1:1 (from
+github.com/jiean2306/robocon2027-br-navigation, `robocon_2027_l1_sandbox.sdf`; the robot, physics and sensor plugin are replaced when it
+is loaded): ground 11 x 11 m, L1 6 x 6 (top 0.6), L2 3 x 3 centred on L1 (top 0.9), per team 3 stairs plus a 1 x 1 m transfer area (top
+0.6), a 3.551 m ramp (3.5 m long, 0.6 m rise) arriving on the transfer area, earth blocks and a central pillar. `gz.field_spawns`
+(`ramp`, `step`, `ramp_start`) place the robot in it; the estimator's ramp terrain is `field_ramp`. The older schematic is kept below
+as `robocon_2027_schematic.sdf`.
+
+`gz.visual: cad` (default) shows the Fusion v9 meshes (`src/br_gz/meshes/cad_v9`) as the robot's visuals; collisions and masses stay
+the verified simple shapes. `visual: simple` gives boxes / cylinders (lighter for WSLg). Full story: `GUIDE_CAD_AND_ARENA.md`.
+
+**Paused start.** `gz.launch.py` starts `gz sim` paused; `gz_hw_bridge` (`unpause:=true`) waits for the first joint state, then
+unpauses and publishes a latched `/br/gz/running`. This removed the startup race that sagged the legs and raised a false torque fault.
+`autostart` waits for `/br/gz/running` (`wait_running`) before it starts the run.
+
+### The older schematic field (Gazebo)
 
 `worlds/robocon_2027_schematic.sdf` is from github.com/jiean2306/robocon2027-br-navigation (unchanged; the launch file
 alters it only in memory: world name, physics element, and a ground slab under the ramp foot). It holds the whole field, so one
 world covers both climbs:
 
 ```powershell
-.r.ps1 gz field:=ramp      # ground -> L1 by the ramp (plan ramp_L1), ~11.5 s
-.r.ps1 gz field:=step      # on L1, up onto L2 (plan step_300): L2 - L1 = 0.9 - 0.6 = 300 mm, ~11.4 s
+.\br.ps1 gz field:=ramp      # ground -> L1 by the ramp (plan ramp_L1), ~11.5 s
+.\br.ps1 gz field:=step      # on L1, up onto L2 (plan step_300): L2 - L1 = 0.9 - 0.6 = 300 mm, ~11.4 s
 ```
 
-Both verified headless in Gazebo. The estimator's terrain for the ramp (`field_ramp` in `robot.yaml`) is the surface of that
-SDF's ramp box in the robot's frame; `test_gz_model.py` checks they agree to 2 mm.
+Both verified headless in Gazebo (the launch file now loads the arena named by `gz.field_world`; the findings below describe the
+older schematic). The estimator's terrain for the ramp (`field_ramp` in `robot.yaml`) is the surface of the ramp box in the robot's
+frame; `test_gz_model.py` checks they agree to 2 mm.
 
 **Findings about the schematic field itself** (so the team can fix the model):
 * The ramp is a tilted box: its foot has a **35.5 mm vertical lip** (the box end sticks out above the floor) and its top end is
@@ -144,10 +184,10 @@ SDF's ramp box in the robot's frame; `test_gz_model.py` checks they agree to 2 m
 * The 11 m ground box ends 0.9 m before the foot of its own ramp (y = -5.5 vs the foot at y = -6.38).
 * The README of that repo says the ramp and L2 position are schematic until the official drawing is checked.
 
-## Autonomous driving (`br_nav`): start zone -> ramp -> L1
+## Autonomous driving (`br_nav`): start zone -> ramp -> L1 (-> L2 in Gazebo, see "Full chained mission")
 
 ```powershell
-.r.ps1 nav                                         # simulator + sensors + localiser + planner + mission
+.\br.ps1 nav                                         # simulator + sensors + localiser + planner + mission
 # in another terminal (same WSL):  ros2 service call /br/mission/run_ramp std_srvs/srv/Trigger
 ```
 
@@ -194,8 +234,8 @@ Pure-Python core (`field_model`, `lidar_model`, `particle_filter`, `planner`) ha
 ### Mecanum wheels in Gazebo (roller level)
 
 ```powershell
-.r.ps1 gz wheels:=mecanum                 # strafing and rotation work
-.r.ps1 gz nav:=true wheels:=mecanum       # the autonomous mission on the team's field, in Gazebo physics
+.\br.ps1 gz wheels:=mecanum                 # strafing and rotation work
+.\br.ps1 gz nav:=true wheels:=mecanum       # the autonomous mission on the team's field, in Gazebo physics
 ```
 
 Each wheel is a hub plus a ring of 16 free-spinning spheres (`gz.rollers`), hinged at 45 deg to the axle. A roller rolls freely
@@ -227,20 +267,46 @@ exposed, which the idealised wheels hid:
 * **The ramp plan ends open-loop.** Wheel slip makes odometry overestimate, so some runs stop at the ramp's upper end (z 0.58-0.62)
   rather than clearly on L1. It should verify its end pose (height from the legs / IMU pitch back to level).
 
+*Update:* the overshoot seen later on the arena was not odometry slip but the climb distance being measured along the wrong axis;
+`climb_manager` now measures it along the plan's start heading, and (next section) from `/br/body_state` instead of wheel odometry.
+
 **Testing lesson:** nodes of a finished trial can outlive `ros2 launch` (non-daemon threads) and join the next trial's graph: duplicate
 navigators and localizers produced "more than one action server" warnings and impossible poses. Give every trial its own
 `ROS_DOMAIN_ID` and kill leftovers by domain.
 
-### Autostart (no website, no terminal command)
-
-Add `autostart:=true` and the run starts by itself once the simulation is up (after `autostart_delay` seconds, default 8, so you can
-look at the start pose in the Gazebo window). The node exits when the run is finished; everything else keeps running.
+### Full chained mission: ground -> ramp -> cross L1 -> Level 2
 
 ```powershell
-.r.ps1 gz field:=step autostart:=true                       # climb L1 -> L2 (300 mm)
-.r.ps1 gz field:=ramp autostart:=true                       # climb the ramp
-.r.ps1 gz nav:=true wheels:=mecanum autostart:=true         # the whole autonomous mission in Gazebo
-.r.ps1 nav autostart:=true                                  # the same on the lightweight simulator
+.\br.ps1 gz nav:=true wheels:=mecanum autostart:=true       # add gui:=false for headless
+```
+
+With `nav:=true` the launch passes `chain:=true` to `mission` (and `handover:=false`; the whole arena is real). The robot spawns in the
+red start zone and runs, in order:
+
+1. `NAVIGATING` to the ramp staging pose, `CLIMBING plan ramp_L1`, `RAMP_DONE` on the transfer area.
+2. `CROSSING_L1` in four moves (`mission._goto`, a P controller on the true pose `/br/nav/truth`, body-frame velocities so the mecanum
+   base strafes): centre on the transfer area -> strafe east -> turn to face east -> stage 0.6 m before the L2 edge. The numbers are
+   `nav.chain` in `robot.yaml` (`transfer_y -1.30`, `l1_x -2.30`, `step_pose [-2.1, -0.8, 0]`, `speed 0.30`).
+3. The mission publishes `/br/gz/terrain` (`body_estimator` swaps its terrain model to `step_300`) and `/br/nav/origin`, then sends the
+   Climb action `step_300`. End state: `DONE on Level 2`.
+
+**Climb distance from the body pose.** `climb_manager` now measures how far it has driven from the chassis position in
+`/br/body_state` (parameter `use_body_pose`, default true; in Gazebo that is the real pose, on the robot it must be odometry
+corrected by the ToF), with wheel odometry only as the fallback. Wheels slip on the ramp, so odometry over-read and the climb ended
+about 0.4 m short and the robot slid back down (about 1 run in 3). With the fix, 4 of 4 full chained runs ended on Level 2.
+Details and how the bug was found: `GUIDE_CAD_AND_ARENA.md` sections 12-13.
+
+### Autostart (no website, no terminal command)
+
+Add `autostart:=true` and the run starts by itself once the simulation is up: it first waits for `/br/gz/running` (the paused-start
+unpause, `wait_running`) and then for `autostart_delay` seconds (default 8, so you can look at the start pose in the Gazebo window).
+The node exits when the run is finished; everything else keeps running.
+
+```powershell
+.\br.ps1 gz field:=step autostart:=true                       # climb L1 -> L2 (300 mm)
+.\br.ps1 gz field:=ramp autostart:=true                       # climb the ramp
+.\br.ps1 gz nav:=true wheels:=mecanum autostart:=true         # the whole chained mission in Gazebo (ramp, cross L1, step to L2)
+.\br.ps1 nav autostart:=true                                  # the same on the lightweight simulator
 ```
 
 Without `autostart` the Gazebo window shows the robot standing still: Gazebo only simulates physics, the climb and mission are ROS

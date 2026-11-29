@@ -75,6 +75,10 @@ class ClimbManager(Node):
         self.declare_parameter("drive_lead", 0.10)        # s: wheel-loop lag compensation
         self.declare_parameter("wheel_preload", 0.0)       # m: extra leg extension on loaded drive wheels so they really press down
         self.declare_parameter("drive_kp", 8.0)           # 1/s: position gain (stable while kp * wheel lag < 1)
+        # Measure the distance driven from the estimator's chassis position (/br/body_state: Gazebo's real pose in the simulator,
+        # odometry corrected by the ToF on the robot) instead of from the wheels. Wheels slip on a ramp, so wheel odometry over-reads
+        # (up to 0.4 m short on the real chassis), and the climb stopped short of the platform and then slid back down it.
+        self.declare_parameter("use_body_pose", True)
         self.cfg = load_robot()
         self.lp = self.cfg["robot"]["legs"]
         self.tof_cfg = self.cfg["robot"]["tof_front"]
@@ -93,6 +97,9 @@ class ClimbManager(Node):
         self.odom_ref = (0.0, 0.0, 0.0)      # odom pose at the start of the plan: origin and heading of the plan's x axis
         self.body = None
         self.body_t = 0.0
+        self.body_ref = (0.0, 0.0, 0.0)      # body_state pose at the start of the plan: origin and heading of the plan's x axis
+        self.body_x = 0.0                    # distance driven along that heading, from the chassis position
+        self._use_body = False               # latched at plan start: measure from body_state (True) or wheel odometry (False)
         self.tof = []
         self.legs = {}
         self.estop = False
@@ -135,6 +142,8 @@ class ClimbManager(Node):
 
     def _on_body(self, m):
         self.body, self.body_t = m, time.monotonic()
+        rx, ry, ryaw = self.body_ref
+        self.body_x = (m.x - rx) * math.cos(ryaw) + (m.y - ry) * math.sin(ryaw)
 
     def _on_tof(self, m):
         if math.isfinite(m.range) and m.min_range <= m.range <= m.max_range:
@@ -164,7 +173,10 @@ class ClimbManager(Node):
 
     # ------------------------------------------------------------------ helpers
     def _D(self):
-        return self.start_D + (self.odom_x - self.x0)
+        # the source is latched at plan start (_align): switching between two measurements that can differ by 0.4 m mid-drive
+        # would make D jump. If body_state goes stale during a drive, _check aborts the climb.
+        travelled = self.body_x if self._use_body else self.odom_x
+        return self.start_D + (travelled - self.x0)
 
     def _check(self, gh):
         if gh.is_cancel_requested:
@@ -285,7 +297,12 @@ class ClimbManager(Node):
         self.start_D = float(plan["start_D"])
         self.odom_ref = self.odom_raw                   # the plan's x axis = where the robot is facing now
         self.odom_x = 0.0
-        self.x0 = self.odom_x
+        self._use_body = bool(self.get_parameter("use_body_pose").value) and self.body is not None \
+            and time.monotonic() - self.body_t < 0.5
+        if self._use_body:
+            self.body_ref = (self.body.x, self.body.y, self.body.yaw)
+        self.body_x = 0.0
+        self.x0 = 0.0
         risers = plan["terrain"]
         if not self.get_parameter("use_tof_align").value or not risers:
             return

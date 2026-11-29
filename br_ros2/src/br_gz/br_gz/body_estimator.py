@@ -11,6 +11,7 @@
 Which supports carry weight is inferred with the same static model the planner uses (br_common.physics), fed with the
 measured chassis x and leg extensions. The real robot will need this node too, fed by its own sensors.
 """
+import json
 import math
 import random
 import time
@@ -27,6 +28,8 @@ from tf2_ros import TransformBroadcaster
 
 from br_common.params import load_robot
 from br_common.physics import BodyModel, make_terrain
+from std_msgs.msg import String
+
 from br_interfaces.msg import BodyState
 
 
@@ -58,11 +61,22 @@ class BodyEstimator(Node):
         self.create_subscription(JointState, "/joint_states", self._on_js, 20)
         self.create_subscription(Float32MultiArray, "/br/wheel_cmd",
                                  lambda m: setattr(self, "cmd_v", float(np.mean(m.data)) * self.r), 5)
+        self.cfg = cfg
+        self.create_subscription(String, "/br/gz/terrain", self._on_terrain, 5)
         self.pub = self.create_publisher(BodyState, "/br/body_state", 10)
         self.pub_tof = self.create_publisher(Range, "/br/tof/front", be)
         self.create_timer(0.02, self._tick)
         self.create_timer(0.1, self._tof)
         self.get_logger().info("body_estimator ready (scenario %s)" % scen)
+
+    def _on_terrain(self, m):
+        """Re-anchor the terrain model while running (the mission moves from the ramp to the L1 -> L2 step).
+        JSON: {"scenario": "step_300", "spawn": [world x, y, floor z, yaw]}"""
+        d = json.loads(m.data)
+        self.terrain = make_terrain(self.cfg, d["scenario"])
+        self.model = BodyModel(self.cfg, self.terrain)
+        self.spawn = [float(v) for v in d["spawn"]]
+        self.get_logger().info("terrain -> %s, anchored at %s" % (d["scenario"], [round(v, 3) for v in self.spawn]))
 
     def _on_odom(self, m):
         """World pose -> the terrain frame the planner uses: x along the start heading, z above the start floor."""

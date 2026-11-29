@@ -152,10 +152,14 @@ nav:
   start_sigma: [0.15, 0.15, 0.05]      # m, m, rad: how well that start pose is known (placement tolerance in the start zone)
   staging:
     ramp: [-3.5, 3.2033, -1.5708]      # in front of the red ramp, facing it, the foot of its top surface 0.5 m ahead (= gz.field_spawns.ramp)
+    approach: 0.6                      # m: navigate to a point this far BEHIND the staging pose (clear of the ramp foot and of
+                                       # the L1 west wall beside the ramp), then the lidar ramp alignment moves straight in
   lidar:                               # ASSUMED 2D lidar (RPLIDAR A1/A2 class). Mount: measure it.
     x: 0.30
     y: 0.0
-    z: 0.30                            # m above the chassis datum; must see over the casters, under nothing of our own
+    z: 0.18                            # m above the chassis datum: ON L1 (datum 0.6) the plane is at 0.78, below the L2 top (0.9) so the
+                                       # 300 mm face is visible (br_nav.step_align) and above the 5 cm L1 barriers. CHECK on the robot that
+                                       # it clears the casters and chassis (it was 0.30).
     beams: 360
     rate_hz: 10.0
     range_min: 0.15
@@ -165,6 +169,11 @@ nav:
     gyro_noise: 0.002                  # rad/s white noise per sample
     gyro_bias: 0.003                   # rad/s constant bias
     bias_walk: 0.0002                  # rad/s per sqrt(s)
+  chain:                               # after the ramp: cross Level 1 and stage for the L1 -> L2 step (field frame)
+    transfer_y: -1.30                  # centre of the transfer area gap (y -1.8..-0.8) the robot leaves through
+    l1_x: -2.30                        # on L1, clear of the L2 edge (x = -1.5), where the robot turns to face east
+    step_pose: [-2.1, -0.8, 0.0]       # 0.6 m before the L2 edge, away from the pillar and the L2 side edge (y +-1.5)
+    speed: 0.30                        # m/s: slower than on the ground, the robot is on a 0.6 m platform
   ramp: ramp_red                       # which ramp link of the arena the robot climbs
   bounds: [-5.5, -5.5, 5.5, 5.5]       # xmin ymin xmax ymax: the playing field. The arena has no wall (the boundary is a floor line)
   edge_margin: 0.30                    # the planner keeps the robot centre this far inside the field line

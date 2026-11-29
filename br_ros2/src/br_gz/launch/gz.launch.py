@@ -24,12 +24,15 @@ from br_gz import gz_urdf, world_gen
 
 def _setup(context, *_a, **_k):
     cfg = load_robot()
+    nav = LaunchConfiguration("nav").perform(context).strip().lower() == "true"
     wm = LaunchConfiguration("wheels").perform(context).strip().lower()      # "" | plain | mecanum
+    if not wm and nav:
+        wm = "mecanum"          # the navigation strafes: with plain wheels the robot cannot move sideways, the odometry still
+                                # believes it did, and the robot ends up far from where the localizer thinks it is
     if wm:
         cfg["gz"]["wheel_model"] = wm
     gz = cfg["gz"]
     field = LaunchConfiguration("field").perform(context).strip().lower()      # "" | ramp | step
-    nav = LaunchConfiguration("nav").perform(context).strip().lower() == "true"
     if nav and not field:
         field = "ramp"                                                      # autonomy needs the real field
     gui = LaunchConfiguration("gui").perform(context).lower() == "true"
@@ -73,7 +76,7 @@ def _setup(context, *_a, **_k):
             Node(package="br_nav", executable="field_sensors", output="screen", parameters=[{"origin_pose": [float(v) for v in st]}]),
             Node(package="br_nav", executable="localizer", output="screen"),
             Node(package="br_nav", executable="navigator", output="screen"),
-            Node(package="br_nav", executable="mission", output="screen", parameters=[{"handover": False}]),
+            Node(package="br_nav", executable="mission", output="screen", parameters=[{"handover": False, "chain": True, "ramp_align": True}]),
         ]
     if LaunchConfiguration("autostart").perform(context).strip().lower() == "true":
         # run something by itself once the simulation is up: the whole mission with nav:=true, otherwise the climb that
