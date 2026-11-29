@@ -39,7 +39,7 @@ The software architecture in `br_nav_sandbox` enforces the following competition
                  ▼
   3. Vectorized EDT Traversability Costmap (traversability_costmap.py)
      • Exact Euclidean Distance Transform (~3-6 ms per 228x228 update)
-     • Lethal (254) = walls, cliffs, opponent zone, built towers, dynamic obstacles
+     • Lethal (254) = walls, cliffs, opponent Team Area, built towers, dynamic obstacles
      • Inscribed (253) = 0.35 m collision ring (half-width of 700 x 700 mm chassis)
      • Exponential Decay (1..252) = 0.35 m .. 0.80 m clearance gradient
                  │

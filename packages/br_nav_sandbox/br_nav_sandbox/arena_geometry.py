@@ -1,65 +1,94 @@
 #!/usr/bin/env python3
 """
-Exact ABU Robocon 2027 ("The Pursuit of Mustika Nusantara") Arena Geometry & Color Specification.
+Exact ABU Robocon 2027 ("The Pursuit of Mustika Nusantara") Arena Geometry,
+Official Naming, Semantic Class Catalog & Section 14 Color Specification.
 
 Grounded directly in:
   * docs/ABU_Robocon_2027_Rulebook_V1.1-1.pdf (Figures 1-4, Section 2, Section 14 RGB table)
   * docs/ABU_Robocon_2027_Appendix_V1.1-1.pdf (Figures 2.1, 3.1-3.10)
+  * docs/ABU_Robocon_2027_Rulebook_V1.1_Redline-1.pdf (Earth Block RGB reference)
 
 Provides:
   1. Exact 3D box/cylinder/sphere primitives for every static arena element and game object
-     (Ground Area Red/Blue, Game Field Boundary, Ground & L1 Center Dividers, Start/Retry Zones,
-     Storage Areas + 40 Earth Blocks, Ground Shared Area 5x5 Grid + 12 Sky Blocks, Mustika Shared
-     Area + Mustika Pillar + Mustika Sphere, Stairs, Transfer Areas, Ramps, Level 1 Red/Blue floor,
-     L1 Perimeter Barriers, L1 Retry Zones, L1 Shared Areas, 6 L1 Building Spots, Level 2 platform,
-     4 L2 Corner Building Spots, and L2 Central Pillar).
-  2. Generation of Gazebo Harmonic SDF 1.9 world (`robocon_2027_l1_sandbox.sdf`) with the spawned
-     0.70 x 0.70 m Mecanum Builder Robot (`br_robot`) on Level 1.
-  3. Conversion to `visualization_msgs/msg/MarkerArray` (`/br_arena_markers`) so the 3D Simulation
-     View in RViz2 displays the exact same 3D ABU Robocon 2027 arena as Gazebo Harmonic.
+     (146 primitives total across Ground Area, Level 1, Level 2, and Game Objects).
+  2. Standardized semantic labels (`SEMANTIC_CLASS_IDS` & `get_arena_semantic_catalog`)
+     supporting camera/vision perception and traversability labeling.
+  3. Generation of Gazebo Harmonic SDF 1.9 world (`robocon_2027_l1_sandbox.sdf`) with the
+     0.70 x 0.70 m Builder Robot (`br_robot`) spawned in `Start/Retry Zone (Red)`.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+import sys
 from typing import Dict, List, Tuple
 import xml.etree.ElementTree as ET
 
 
-# Official RGB color table from Rulebook V1.1 Section 14 (pages 30-31)
+# Official RGB color table from Rulebook V1.1-1 Section 14 (pages 30-31)
+# and Appendix V1.1-1 (pages 3, 10) + Redline V1.0 Earth Block reference.
 RULEBOOK_RGB: Dict[str, Tuple[int, int, int]] = {
-    'ground_red': (240, 210, 210),
-    'ground_blue': (170, 210, 230),
-    'ground_shared': (245, 240, 200),
-    'start_retry_red': (223, 34, 34),
-    'start_retry_blue': (50, 0, 255),
-    'storage_red': (240, 210, 210),
-    'storage_blue': (170, 210, 230),
-    'pillar_brown': (100, 62, 0),
-    'stairs_red': (235, 180, 160),
-    'stairs_blue': (150, 215, 220),
+    # Ground Level (Section 14, page 30)
+    'ground_area_red': (240, 210, 210),
+    'ground_area_blue': (170, 210, 230),
+    'ground_shared_area': (245, 240, 200),
+    'start_retry_zone_red': (223, 34, 34),
+    'start_retry_zone_blue': (50, 0, 255),
+    'storage_area_red': (240, 210, 210),
+    'storage_area_blue': (170, 210, 230),
+    'mustika_pillar': (100, 62, 0),
+    # Transition Elements (Ground to L1) (Section 14, page 30)
+    'l1_stairs_red': (235, 180, 160),
+    'l1_stairs_blue': (150, 215, 220),
     'ramp_red': (200, 150, 140),
     'ramp_blue': (130, 180, 200),
-    'l1_red': (235, 180, 160),
-    'l1_blue': (150, 215, 220),
-    'building_spot_green': (40, 100, 50),
-    'l1_shared': (245, 240, 200),
-    'transfer_red': (245, 170, 60),
-    'transfer_blue': (60, 170, 245),
-    'barrier_grey': (190, 190, 185),
-    'l2_grey': (190, 190, 185),
-    'fence_brown': (100, 62, 0),
-    'earth_block_red': (220, 38, 38),
-    'earth_block_blue': (35, 55, 220),
+    # Level 1 (Section 14, pages 30-31)
+    'level_1_area_red': (235, 180, 160),
+    'level_1_area_blue': (150, 215, 220),
+    'building_spot_l1': (40, 100, 50),
+    'l1_shared_area': (245, 240, 200),
+    'transfer_area_red': (245, 170, 60),
+    'transfer_area_blue': (60, 170, 245),
+    'l1_perimeter_barrier': (190, 190, 185),
+    'l1_retry_zone_red': (223, 34, 34),
+    'l1_retry_zone_blue': (50, 0, 255),
+    'l1_side_wall': (190, 190, 185),
+    # Level 2 (Section 14, page 31)
+    'level_2_area': (190, 190, 185),
+    'building_spot_l2': (40, 100, 50),
+    'central_pillar': (100, 62, 0),
+    'l2_side_wall': (190, 190, 185),
+    # Boundaries and Barriers (Section 14, page 31)
+    'game_field_boundary': (100, 62, 0),
+    'center_divider_fence': (100, 62, 0),
+    # Game Objects (Section 14 p. 31, Appendix pp. 3 & 10, Redline V1.0 Earth Block RGB)
+    'earth_block_red': (223, 34, 34),
+    'earth_block_blue': (50, 0, 255),
     'sky_block_red': (230, 45, 45),
     'sky_block_blue': (40, 65, 230),
-    'mustika_yellow': (245, 205, 0),
-    'dark_center_cell': (55, 55, 60),
+    'mustika_sphere': (255, 184, 28),  # Mikasa V300W Pantone 1235C Yellow
+    # 5x5 Ground Shared Area cell accents (Rulebook Fig. 4 / Appendix Fig. 3.2c)
+    'ground_shared_empty_cell': (190, 190, 185),
+    'ground_shared_center_cell': (55, 55, 60),
+}
+
+
+# Semantic class taxonomy for vision / traversability perception
+SEMANTIC_CLASS_IDS: Dict[str, int] = {
+    'unknown': 0,
+    'traversable_floor': 1,
+    'transfer_area': 2,
+    'goal_target_structure': 3,
+    'game_piece': 4,
+    'static_barrier': 5,
+    'teammate_robot': 6,
+    'opponent_robot': 7,
 }
 
 
 def rgb_norm(color_key: str) -> Tuple[float, float, float]:
+    """Return normalized (0.0-1.0) RGB triplet for a Rulebook color key."""
     r, g, b = RULEBOOK_RGB[color_key]
     return (r / 255.0, g / 255.0, b / 255.0)
 
@@ -74,12 +103,14 @@ class ArenaPrimitive:
     size: Tuple[float, float, float]  # box: (sx, sy, sz); cylinder: (radius, length, 0); sphere: (radius, 0, 0)
     color_key: str
     collision: bool = True
+    rulebook_name: str = ''
+    semantic_class: str = 'unknown'
 
 
 def build_exact_arena_primitives(include_game_objects: bool = True) -> List[ArenaPrimitive]:
     """
     Construct the complete list of 3D primitives matching the ABU Robocon 2027
-    Rulebook V1.1 and Appendix V1.1 drawings (Figures 3.1 - 3.10).
+    Rulebook V1.1-1 and Appendix V1.1-1 drawings (Figures 3.1 - 3.10).
     """
     prims: List[ArenaPrimitive] = []
 
@@ -88,22 +119,26 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
     # -------------------------------------------------------------------------
     prims.append(
         ArenaPrimitive(
-            name='ground_slab_red',
+            name='ground_area_red',
             shape='box',
             pose=(-2.75, 0.0, -0.05, 0.0, 0.0, 0.0),
             size=(5.50, 11.00, 0.10),
-            color_key='ground_red',
+            color_key='ground_area_red',
             collision=True,
+            rulebook_name='Ground Area (Red)',
+            semantic_class='traversable_floor',
         )
     )
     prims.append(
         ArenaPrimitive(
-            name='ground_slab_blue',
+            name='ground_area_blue',
             shape='box',
             pose=(2.75, 0.0, -0.05, 0.0, 0.0, 0.0),
             size=(5.50, 11.00, 0.10),
-            color_key='ground_blue',
+            color_key='ground_area_blue',
             collision=True,
+            rulebook_name='Ground Area (Blue)',
+            semantic_class='traversable_floor',
         )
     )
 
@@ -111,76 +146,92 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
     prims.extend(
         [
             ArenaPrimitive(
-                'game_field_boundary_north',
-                'box',
-                (0.0, 5.525, 0.05, 0.0, 0.0, 0.0),
-                (11.10, 0.05, 0.10),
-                'fence_brown',
-                True,
+                name='game_field_boundary_north',
+                shape='box',
+                pose=(0.0, 5.525, 0.05, 0.0, 0.0, 0.0),
+                size=(11.10, 0.05, 0.10),
+                color_key='game_field_boundary',
+                collision=True,
+                rulebook_name='Game Field Boundary',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'game_field_boundary_south',
-                'box',
-                (0.0, -5.525, 0.05, 0.0, 0.0, 0.0),
-                (11.10, 0.05, 0.10),
-                'fence_brown',
-                True,
+                name='game_field_boundary_south',
+                shape='box',
+                pose=(0.0, -5.525, 0.05, 0.0, 0.0, 0.0),
+                size=(11.10, 0.05, 0.10),
+                color_key='game_field_boundary',
+                collision=True,
+                rulebook_name='Game Field Boundary',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'game_field_boundary_west',
-                'box',
-                (-5.525, 0.0, 0.05, 0.0, 0.0, 0.0),
-                (0.05, 11.00, 0.10),
-                'fence_brown',
-                True,
+                name='game_field_boundary_west',
+                shape='box',
+                pose=(-5.525, 0.0, 0.05, 0.0, 0.0, 0.0),
+                size=(0.05, 11.00, 0.10),
+                color_key='game_field_boundary',
+                collision=True,
+                rulebook_name='Game Field Boundary',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'game_field_boundary_east',
-                'box',
-                (5.525, 0.0, 0.05, 0.0, 0.0, 0.0),
-                (0.05, 11.00, 0.10),
-                'fence_brown',
-                True,
+                name='game_field_boundary_east',
+                shape='box',
+                pose=(5.525, 0.0, 0.05, 0.0, 0.0, 0.0),
+                size=(0.05, 11.00, 0.10),
+                color_key='game_field_boundary',
+                collision=True,
+                rulebook_name='Game Field Boundary',
+                semantic_class='static_barrier',
             ),
         ]
     )
 
-    # Ground Center Divider Fences (Appendix Fig 3.9 & 3.10b: 30 mm thick x 50 mm high)
+    # Center Divider Fences on Ground Area (Appendix Fig 3.9 & 3.10b: 30 mm thick x 50 mm high)
     # South segments: 650 mm + (1200 mm Ground Shared Area opening) + 650 mm = 2500 mm
-    # North segments: 750 mm + (1000 mm Mustika Shared Area opening) + 750 mm = 2500 mm
+    # North segments: 750 mm + (1000 mm Mustika Ground Shared Area opening) + 750 mm = 2500 mm
     prims.extend(
         [
             ArenaPrimitive(
-                'ground_center_divider_south_1',
-                'box',
-                (0.0, -5.175, 0.025, 0.0, 0.0, 0.0),
-                (0.03, 0.65, 0.05),
-                'fence_brown',
-                True,
+                name='center_divider_fence_ground_south_1',
+                shape='box',
+                pose=(0.0, -5.175, 0.025, 0.0, 0.0, 0.0),
+                size=(0.03, 0.65, 0.05),
+                color_key='center_divider_fence',
+                collision=True,
+                rulebook_name='Center Divider Fence',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'ground_center_divider_south_2',
-                'box',
-                (0.0, -3.325, 0.025, 0.0, 0.0, 0.0),
-                (0.03, 0.65, 0.05),
-                'fence_brown',
-                True,
+                name='center_divider_fence_ground_south_2',
+                shape='box',
+                pose=(0.0, -3.325, 0.025, 0.0, 0.0, 0.0),
+                size=(0.03, 0.65, 0.05),
+                color_key='center_divider_fence',
+                collision=True,
+                rulebook_name='Center Divider Fence',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'ground_center_divider_north_1',
-                'box',
-                (0.0, 3.375, 0.025, 0.0, 0.0, 0.0),
-                (0.03, 0.75, 0.05),
-                'fence_brown',
-                True,
+                name='center_divider_fence_ground_north_1',
+                shape='box',
+                pose=(0.0, 3.375, 0.025, 0.0, 0.0, 0.0),
+                size=(0.03, 0.75, 0.05),
+                color_key='center_divider_fence',
+                collision=True,
+                rulebook_name='Center Divider Fence',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'ground_center_divider_north_2',
-                'box',
-                (0.0, 5.125, 0.025, 0.0, 0.0, 0.0),
-                (0.03, 0.75, 0.05),
-                'fence_brown',
-                True,
+                name='center_divider_fence_ground_north_2',
+                shape='box',
+                pose=(0.0, 5.125, 0.025, 0.0, 0.0, 0.0),
+                size=(0.03, 0.75, 0.05),
+                color_key='center_divider_fence',
+                collision=True,
+                rulebook_name='Center Divider Fence',
+                semantic_class='static_barrier',
             ),
         ]
     )
@@ -189,58 +240,70 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
     prims.extend(
         [
             ArenaPrimitive(
-                'red_start_retry_zone_1',
-                'box',
-                (-5.15, -5.15, 0.003, 0.0, 0.0, 0.0),
-                (0.70, 0.70, 0.006),
-                'start_retry_red',
-                False,
+                name='start_retry_zone_red_1',
+                shape='box',
+                pose=(-5.15, -5.15, 0.003, 0.0, 0.0, 0.0),
+                size=(0.70, 0.70, 0.006),
+                color_key='start_retry_zone_red',
+                collision=False,
+                rulebook_name='Start/Retry Zone (Red)',
+                semantic_class='traversable_floor',
             ),
             ArenaPrimitive(
-                'red_start_retry_zone_2',
-                'box',
-                (-4.35, -5.15, 0.003, 0.0, 0.0, 0.0),
-                (0.70, 0.70, 0.006),
-                'start_retry_red',
-                False,
+                name='start_retry_zone_red_2',
+                shape='box',
+                pose=(-4.35, -5.15, 0.003, 0.0, 0.0, 0.0),
+                size=(0.70, 0.70, 0.006),
+                color_key='start_retry_zone_red',
+                collision=False,
+                rulebook_name='Start/Retry Zone (Red)',
+                semantic_class='traversable_floor',
             ),
             ArenaPrimitive(
-                'blue_start_retry_zone_1',
-                'box',
-                (4.35, -5.15, 0.003, 0.0, 0.0, 0.0),
-                (0.70, 0.70, 0.006),
-                'start_retry_blue',
-                False,
+                name='start_retry_zone_blue_1',
+                shape='box',
+                pose=(4.35, -5.15, 0.003, 0.0, 0.0, 0.0),
+                size=(0.70, 0.70, 0.006),
+                color_key='start_retry_zone_blue',
+                collision=False,
+                rulebook_name='Start/Retry Zone (Blue)',
+                semantic_class='traversable_floor',
             ),
             ArenaPrimitive(
-                'blue_start_retry_zone_2',
-                'box',
-                (5.15, -5.15, 0.003, 0.0, 0.0, 0.0),
-                (0.70, 0.70, 0.006),
-                'start_retry_blue',
-                False,
+                name='start_retry_zone_blue_2',
+                shape='box',
+                pose=(5.15, -5.15, 0.003, 0.0, 0.0, 0.0),
+                size=(0.70, 0.70, 0.006),
+                color_key='start_retry_zone_blue',
+                collision=False,
+                rulebook_name='Start/Retry Zone (Blue)',
+                semantic_class='traversable_floor',
             ),
         ]
     )
 
-    # Ground Storage Areas (Appendix Fig 3.2b: 2000 x 1000 mm at North-West & North-East corners)
+    # Storage Areas (Appendix Fig 3.2b: 2000 x 1000 mm at NW & NE; Section 14 pale pink/blue)
     prims.extend(
         [
             ArenaPrimitive(
-                'red_storage_area',
-                'box',
-                (-4.50, 5.00, 0.003, 0.0, 0.0, 0.0),
-                (2.00, 1.00, 0.006),
-                'start_retry_red',
-                False,
+                name='storage_area_red',
+                shape='box',
+                pose=(-4.50, 5.00, 0.003, 0.0, 0.0, 0.0),
+                size=(2.00, 1.00, 0.006),
+                color_key='storage_area_red',
+                collision=False,
+                rulebook_name='Storage Area (Red)',
+                semantic_class='traversable_floor',
             ),
             ArenaPrimitive(
-                'blue_storage_area',
-                'box',
-                (4.50, 5.00, 0.003, 0.0, 0.0, 0.0),
-                (2.00, 1.00, 0.006),
-                'start_retry_blue',
-                False,
+                name='storage_area_blue',
+                shape='box',
+                pose=(4.50, 5.00, 0.003, 0.0, 0.0, 0.0),
+                size=(2.00, 1.00, 0.006),
+                color_key='storage_area_blue',
+                collision=False,
+                rulebook_name='Storage Area (Blue)',
+                semantic_class='traversable_floor',
             ),
         ]
     )
@@ -249,12 +312,14 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
     gx, gy = 0.0, -4.25
     prims.append(
         ArenaPrimitive(
-            'ground_shared_area_south',
-            'box',
-            (gx, gy, 0.002, 0.0, 0.0, 0.0),
-            (1.20, 1.20, 0.004),
-            'ground_shared',
-            False,
+            name='ground_shared_area_sky_blocks',
+            shape='box',
+            pose=(gx, gy, 0.002, 0.0, 0.0, 0.0),
+            size=(1.20, 1.20, 0.004),
+            color_key='ground_shared_area',
+            collision=False,
+            rulebook_name='Ground Shared Area',
+            semantic_class='traversable_floor',
         )
     )
     # 5x5 chessboard floor cells (200 x 200 mm each, 100 mm margin inside 1200 x 1200 mm pad)
@@ -270,19 +335,21 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
             cx_cell = gx - 0.50 + (col + 0.5) * 0.20
             cy_cell = gy + 0.50 - (row + 0.5) * 0.20
             if (row, col) == (2, 2):
-                cell_col = 'dark_center_cell'
+                cell_col = 'ground_shared_center_cell'
             elif (row, col) in sky_cell_set:
-                cell_col = 'ground_shared'
+                cell_col = 'ground_shared_area'
             else:
-                cell_col = 'barrier_grey'
+                cell_col = 'ground_shared_empty_cell'
             prims.append(
                 ArenaPrimitive(
-                    f'ground_shared_cell_{row}_{col}',
-                    'box',
-                    (cx_cell, cy_cell, 0.004, 0.0, 0.0, 0.0),
-                    (0.194, 0.194, 0.004),
-                    cell_col,
-                    False,
+                    name=f'ground_shared_area_cell_{row}_{col}',
+                    shape='box',
+                    pose=(cx_cell, cy_cell, 0.004, 0.0, 0.0, 0.0),
+                    size=(0.194, 0.194, 0.004),
+                    color_key=cell_col,
+                    collision=False,
+                    rulebook_name='Ground Shared Area',
+                    semantic_class='traversable_floor',
                 )
             )
 
@@ -291,20 +358,24 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
     prims.extend(
         [
             ArenaPrimitive(
-                'mustika_ground_shared_area',
-                'box',
-                (mx, my, 0.002, 0.0, 0.0, 0.0),
-                (1.00, 1.00, 0.004),
-                'ground_shared',
-                False,
+                name='ground_shared_area_mustika',
+                shape='box',
+                pose=(mx, my, 0.002, 0.0, 0.0, 0.0),
+                size=(1.00, 1.00, 0.004),
+                color_key='ground_shared_area',
+                collision=False,
+                rulebook_name='Ground Shared Area',
+                semantic_class='traversable_floor',
             ),
             ArenaPrimitive(
-                'mustika_pillar',
-                'cylinder',
-                (mx, my, 0.25, 0.0, 0.0, 0.0),
-                (0.135, 0.50, 0.0),
-                'pillar_brown',
-                True,
+                name='mustika_pillar',
+                shape='cylinder',
+                pose=(mx, my, 0.25, 0.0, 0.0, 0.0),
+                size=(0.135, 0.50, 0.0),
+                color_key='mustika_pillar',
+                collision=True,
+                rulebook_name='Mustika Pillar',
+                semantic_class='goal_target_structure',
             ),
         ]
     )
@@ -312,111 +383,135 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
     # -------------------------------------------------------------------------
     # 2. LEVEL 1 PLATFORM (6000 x 6000 mm, +600 mm elevation) & BARRIERS
     # -------------------------------------------------------------------------
-    # Solid L1 base block (grey side walls)
+    # Solid L1 Side Wall base block
     prims.append(
         ArenaPrimitive(
-            'level_1_base',
-            'box',
-            (0.0, 0.0, 0.30, 0.0, 0.0, 0.0),
-            (6.00, 6.00, 0.60),
-            'barrier_grey',
-            True,
+            name='l1_side_wall_base',
+            shape='box',
+            pose=(0.0, 0.0, 0.30, 0.0, 0.0, 0.0),
+            size=(6.00, 6.00, 0.60),
+            color_key='l1_side_wall',
+            collision=True,
+            rulebook_name='L1 Side Wall',
+            semantic_class='static_barrier',
         )
     )
-    # Level 1 Red & Blue floor surfaces (5940 x 5940 mm inside 30 mm barrier)
+    # Level 1 Area Red & Blue floor surfaces (5940 x 5940 mm inside 30 mm barrier)
     prims.extend(
         [
             ArenaPrimitive(
-                'level_1_red_floor',
-                'box',
-                (-1.485, 0.0, 0.601, 0.0, 0.0, 0.0),
-                (2.97, 5.94, 0.002),
-                'l1_red',
-                False,
+                name='level_1_area_red',
+                shape='box',
+                pose=(-1.485, 0.0, 0.601, 0.0, 0.0, 0.0),
+                size=(2.97, 5.94, 0.002),
+                color_key='level_1_area_red',
+                collision=False,
+                rulebook_name='Level 1 Area (Red)',
+                semantic_class='traversable_floor',
             ),
             ArenaPrimitive(
-                'level_1_blue_floor',
-                'box',
-                (1.485, 0.0, 0.601, 0.0, 0.0, 0.0),
-                (2.97, 5.94, 0.002),
-                'l1_blue',
-                False,
+                name='level_1_area_blue',
+                shape='box',
+                pose=(1.485, 0.0, 0.601, 0.0, 0.0, 0.0),
+                size=(2.97, 5.94, 0.002),
+                color_key='level_1_area_blue',
+                collision=False,
+                rulebook_name='Level 1 Area (Blue)',
+                semantic_class='traversable_floor',
             ),
         ]
     )
 
-    # L1 Perimeter Barriers (30 mm thick x 50 mm high, open only at Transfer Areas y in [-1.8, -0.8])
+    # L1 Perimeter Barriers (30 mm thick x 50 mm high, open only at Transfer Areas y in [-1.80, -0.80]).
+    # West/East segments span y in [-2.97, -1.80] (1.17 m) and y in [-0.80, 2.97] (3.77 m)
+    # so they butt cleanly against North/South barriers without corner overlap.
     prims.extend(
         [
             ArenaPrimitive(
-                'l1_barrier_north',
-                'box',
-                (0.0, 2.985, 0.625, 0.0, 0.0, 0.0),
-                (6.00, 0.03, 0.05),
-                'barrier_grey',
-                True,
+                name='l1_perimeter_barrier_north',
+                shape='box',
+                pose=(0.0, 2.985, 0.625, 0.0, 0.0, 0.0),
+                size=(6.00, 0.03, 0.05),
+                color_key='l1_perimeter_barrier',
+                collision=True,
+                rulebook_name='L1 Perimeter Barrier',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'l1_barrier_south',
-                'box',
-                (0.0, -2.985, 0.625, 0.0, 0.0, 0.0),
-                (6.00, 0.03, 0.05),
-                'barrier_grey',
-                True,
+                name='l1_perimeter_barrier_south',
+                shape='box',
+                pose=(0.0, -2.985, 0.625, 0.0, 0.0, 0.0),
+                size=(6.00, 0.03, 0.05),
+                color_key='l1_perimeter_barrier',
+                collision=True,
+                rulebook_name='L1 Perimeter Barrier',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'l1_barrier_west_lower',
-                'box',
-                (-2.985, -2.40, 0.625, 0.0, 0.0, 0.0),
-                (0.03, 1.20, 0.05),
-                'barrier_grey',
-                True,
+                name='l1_perimeter_barrier_west_south',
+                shape='box',
+                pose=(-2.985, -2.385, 0.625, 0.0, 0.0, 0.0),
+                size=(0.03, 1.17, 0.05),
+                color_key='l1_perimeter_barrier',
+                collision=True,
+                rulebook_name='L1 Perimeter Barrier',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'l1_barrier_west_upper',
-                'box',
-                (-2.985, 1.10, 0.625, 0.0, 0.0, 0.0),
-                (0.03, 3.80, 0.05),
-                'barrier_grey',
-                True,
+                name='l1_perimeter_barrier_west_north',
+                shape='box',
+                pose=(-2.985, 1.085, 0.625, 0.0, 0.0, 0.0),
+                size=(0.03, 3.77, 0.05),
+                color_key='l1_perimeter_barrier',
+                collision=True,
+                rulebook_name='L1 Perimeter Barrier',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'l1_barrier_east_lower',
-                'box',
-                (2.985, -2.40, 0.625, 0.0, 0.0, 0.0),
-                (0.03, 1.20, 0.05),
-                'barrier_grey',
-                True,
+                name='l1_perimeter_barrier_east_south',
+                shape='box',
+                pose=(2.985, -2.385, 0.625, 0.0, 0.0, 0.0),
+                size=(0.03, 1.17, 0.05),
+                color_key='l1_perimeter_barrier',
+                collision=True,
+                rulebook_name='L1 Perimeter Barrier',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'l1_barrier_east_upper',
-                'box',
-                (2.985, 1.10, 0.625, 0.0, 0.0, 0.0),
-                (0.03, 3.80, 0.05),
-                'barrier_grey',
-                True,
+                name='l1_perimeter_barrier_east_north',
+                shape='box',
+                pose=(2.985, 1.085, 0.625, 0.0, 0.0, 0.0),
+                size=(0.03, 3.77, 0.05),
+                color_key='l1_perimeter_barrier',
+                collision=True,
+                rulebook_name='L1 Perimeter Barrier',
+                semantic_class='static_barrier',
             ),
         ]
     )
 
-    # Level 1 Center Divider Fences (Appendix Fig 3.3, 3.9, 3.10d: 30 mm x 720 mm x 50 mm)
+    # Center Divider Fences on Level 1 (Appendix Fig 3.3, 3.9, 3.10d: 30 mm x 720 mm x 50 mm)
     prims.extend(
         [
             ArenaPrimitive(
-                'l1_center_divider_south',
-                'box',
-                (0.0, -1.86, 0.625, 0.0, 0.0, 0.0),
-                (0.03, 0.72, 0.05),
-                'fence_brown',
-                True,
+                name='center_divider_fence_l1_south',
+                shape='box',
+                pose=(0.0, -1.86, 0.625, 0.0, 0.0, 0.0),
+                size=(0.03, 0.72, 0.05),
+                color_key='center_divider_fence',
+                collision=True,
+                rulebook_name='Center Divider Fence',
+                semantic_class='static_barrier',
             ),
             ArenaPrimitive(
-                'l1_center_divider_north',
-                'box',
-                (0.0, 1.86, 0.625, 0.0, 0.0, 0.0),
-                (0.03, 0.72, 0.05),
-                'fence_brown',
-                True,
+                name='center_divider_fence_l1_north',
+                shape='box',
+                pose=(0.0, 1.86, 0.625, 0.0, 0.0, 0.0),
+                size=(0.03, 0.72, 0.05),
+                color_key='center_divider_fence',
+                collision=True,
+                rulebook_name='Center Divider Fence',
+                semantic_class='static_barrier',
             ),
         ]
     )
@@ -425,178 +520,208 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
     prims.extend(
         [
             ArenaPrimitive(
-                'l1_shared_area_south',
-                'box',
-                (0.0, -2.595, 0.603, 0.0, 0.0, 0.0),
-                (1.00, 0.75, 0.004),
-                'l1_shared',
-                False,
+                name='l1_shared_area_south',
+                shape='box',
+                pose=(0.0, -2.595, 0.603, 0.0, 0.0, 0.0),
+                size=(1.00, 0.75, 0.004),
+                color_key='l1_shared_area',
+                collision=False,
+                rulebook_name='L1 Shared Area',
+                semantic_class='traversable_floor',
             ),
             ArenaPrimitive(
-                'l1_shared_area_north',
-                'box',
-                (0.0, 2.595, 0.603, 0.0, 0.0, 0.0),
-                (1.00, 0.75, 0.004),
-                'l1_shared',
-                False,
+                name='l1_shared_area_north',
+                shape='box',
+                pose=(0.0, 2.595, 0.603, 0.0, 0.0, 0.0),
+                size=(1.00, 0.75, 0.004),
+                color_key='l1_shared_area',
+                collision=False,
+                rulebook_name='L1 Shared Area',
+                semantic_class='traversable_floor',
             ),
         ]
     )
 
-    # Level 1 Retry Zones (700 x 700 mm at (+-1.85, +2.62))
+    # L1 Retry Zones (700 x 700 mm at (+-1.85, +2.62))
     prims.extend(
         [
             ArenaPrimitive(
-                'l1_retry_zone_red',
-                'box',
-                (-1.85, 2.62, 0.604, 0.0, 0.0, 0.0),
-                (0.70, 0.70, 0.005),
-                'start_retry_red',
-                False,
+                name='l1_retry_zone_red',
+                shape='box',
+                pose=(-1.85, 2.62, 0.604, 0.0, 0.0, 0.0),
+                size=(0.70, 0.70, 0.005),
+                color_key='l1_retry_zone_red',
+                collision=False,
+                rulebook_name='L1 Retry Zone (Red)',
+                semantic_class='traversable_floor',
             ),
             ArenaPrimitive(
-                'l1_retry_zone_blue',
-                'box',
-                (1.85, 2.62, 0.604, 0.0, 0.0, 0.0),
-                (0.70, 0.70, 0.005),
-                'start_retry_blue',
-                False,
+                name='l1_retry_zone_blue',
+                shape='box',
+                pose=(1.85, 2.62, 0.604, 0.0, 0.0, 0.0),
+                size=(0.70, 0.70, 0.005),
+                color_key='l1_retry_zone_blue',
+                collision=False,
+                rulebook_name='L1 Retry Zone (Blue)',
+                semantic_class='traversable_floor',
             ),
         ]
     )
 
-    # 6 Level 1 Building Spots (500 x 500 mm, green)
+    # 6 Building Spots (L1) (500 x 500 mm, green)
     for name, bx, by in (
-        ('l1_building_spot_red_north', -2.72, 2.72),
-        ('l1_building_spot_red_south', -2.72, -2.72),
-        ('l1_building_spot_blue_north', 2.72, 2.72),
-        ('l1_building_spot_blue_south', 2.72, -2.72),
-        ('l1_building_spot_shared_south', 0.0, -2.72),
-        ('l1_building_spot_shared_north', 0.0, 2.72),
+        ('building_spot_l1_red_north', -2.72, 2.72),
+        ('building_spot_l1_red_south', -2.72, -2.72),
+        ('building_spot_l1_blue_north', 2.72, 2.72),
+        ('building_spot_l1_blue_south', 2.72, -2.72),
+        ('building_spot_l1_shared_south', 0.0, -2.72),
+        ('building_spot_l1_shared_north', 0.0, 2.72),
     ):
         prims.append(
             ArenaPrimitive(
-                name,
-                'box',
-                (bx, by, 0.605, 0.0, 0.0, 0.0),
-                (0.50, 0.50, 0.006),
-                'building_spot_green',
-                False,
+                name=name,
+                shape='box',
+                pose=(bx, by, 0.605, 0.0, 0.0, 0.0),
+                size=(0.50, 0.50, 0.006),
+                color_key='building_spot_l1',
+                collision=False,
+                rulebook_name='Building Spot (L1)',
+                semantic_class='goal_target_structure',
             )
         )
 
     # -------------------------------------------------------------------------
-    # 3. TRANSITION STRUCTURES (Stairs, Transfer Areas, Ramps for Red & Blue)
+    # 3. TRANSITION STRUCTURES (L1 Stairs, Transfer Areas, Ramps for Red & Blue)
     # -------------------------------------------------------------------------
-    for team, tx, stair_col, trans_col, ramp_col in (
-        ('red', -3.50, 'stairs_red', 'transfer_red', 'ramp_red'),
-        ('blue', 3.50, 'stairs_blue', 'transfer_blue', 'ramp_blue'),
+    for team, tx, stair_col, trans_col, ramp_col, team_title in (
+        ('red', -3.50, 'l1_stairs_red', 'transfer_area_red', 'ramp_red', 'Red'),
+        ('blue', 3.50, 'l1_stairs_blue', 'transfer_area_blue', 'ramp_blue', 'Blue'),
     ):
         prims.extend(
             [
                 ArenaPrimitive(
-                    f'{team}_stair_1',
-                    'box',
-                    (tx, -2.55, 0.075, 0.0, 0.0, 0.0),
-                    (1.00, 0.30, 0.15),
-                    stair_col,
-                    True,
+                    name=f'l1_stairs_{team}_step_1',
+                    shape='box',
+                    pose=(tx, -2.55, 0.075, 0.0, 0.0, 0.0),
+                    size=(1.00, 0.30, 0.15),
+                    color_key=stair_col,
+                    collision=True,
+                    rulebook_name=f'L1 Stairs ({team_title})',
+                    semantic_class='traversable_floor',
                 ),
                 ArenaPrimitive(
-                    f'{team}_stair_2',
-                    'box',
-                    (tx, -2.25, 0.150, 0.0, 0.0, 0.0),
-                    (1.00, 0.30, 0.30),
-                    stair_col,
-                    True,
+                    name=f'l1_stairs_{team}_step_2',
+                    shape='box',
+                    pose=(tx, -2.25, 0.150, 0.0, 0.0, 0.0),
+                    size=(1.00, 0.30, 0.30),
+                    color_key=stair_col,
+                    collision=True,
+                    rulebook_name=f'L1 Stairs ({team_title})',
+                    semantic_class='traversable_floor',
                 ),
                 ArenaPrimitive(
-                    f'{team}_stair_3',
-                    'box',
-                    (tx, -1.95, 0.225, 0.0, 0.0, 0.0),
-                    (1.00, 0.30, 0.45),
-                    stair_col,
-                    True,
+                    name=f'l1_stairs_{team}_step_3',
+                    shape='box',
+                    pose=(tx, -1.95, 0.225, 0.0, 0.0, 0.0),
+                    size=(1.00, 0.30, 0.45),
+                    color_key=stair_col,
+                    collision=True,
+                    rulebook_name=f'L1 Stairs ({team_title})',
+                    semantic_class='traversable_floor',
                 ),
                 ArenaPrimitive(
-                    f'{team}_transfer_area',
-                    'box',
-                    (tx, -1.30, 0.300, 0.0, 0.0, 0.0),
-                    (1.00, 1.00, 0.60),
-                    trans_col,
-                    True,
+                    name=f'transfer_area_{team}',
+                    shape='box',
+                    pose=(tx, -1.30, 0.300, 0.0, 0.0, 0.0),
+                    size=(1.00, 1.00, 0.60),
+                    color_key=trans_col,
+                    collision=True,
+                    rulebook_name=f'Transfer Area ({team_title})',
+                    semantic_class='transfer_area',
                 ),
                 ArenaPrimitive(
-                    f'{team}_ramp',
-                    'box',
+                    name=f'ramp_{team}',
+                    shape='box',
                     # Flush top surface: z_center = 0.300 - 0.5*0.04*cos(0.1698) = 0.2803
                     # meets Transfer Area top (y=-0.80, z=0.600) and Ground (y=+2.70, z=0.000) flush!
-                    (tx, 0.95, 0.2803, -0.1698, 0.0, 0.0),
-                    (1.00, 3.551, 0.04),
-                    ramp_col,
-                    True,
+                    pose=(tx, 0.95, 0.2803, -0.1698, 0.0, 0.0),
+                    size=(1.00, 3.551, 0.04),
+                    color_key=ramp_col,
+                    collision=True,
+                    rulebook_name=f'Ramp ({team_title})',
+                    semantic_class='traversable_floor',
                 ),
             ]
         )
 
     # -------------------------------------------------------------------------
-    # 4. LEVEL 2 PLATFORM (3000 x 3000 mm, +900 mm total), SPOTS & CENTRAL PILLAR
+    # 4. LEVEL 2 AREA (3000 x 3000 mm, +900 mm total), SPOTS & CENTRAL PILLAR
+    #    (Rulebook V1.1-1: No stairs between Level 1 and Level 2)
     # -------------------------------------------------------------------------
     prims.append(
         ArenaPrimitive(
-            'level_2_platform',
-            'box',
-            (0.0, 0.0, 0.75, 0.0, 0.0, 0.0),
-            (3.00, 3.00, 0.30),
-            'l2_grey',
-            True,
+            name='level_2_area',
+            shape='box',
+            pose=(0.0, 0.0, 0.75, 0.0, 0.0, 0.0),
+            size=(3.00, 3.00, 0.30),
+            color_key='level_2_area',
+            collision=True,
+            rulebook_name='Level 2 Area',
+            semantic_class='traversable_floor',
         )
     )
     for name, bx, by in (
-        ('l2_building_spot_nw', -1.25, 1.25),
-        ('l2_building_spot_ne', 1.25, 1.25),
-        ('l2_building_spot_sw', -1.25, -1.25),
-        ('l2_building_spot_se', 1.25, -1.25),
+        ('building_spot_l2_nw', -1.25, 1.25),
+        ('building_spot_l2_ne', 1.25, 1.25),
+        ('building_spot_l2_sw', -1.25, -1.25),
+        ('building_spot_l2_se', 1.25, -1.25),
     ):
         prims.append(
             ArenaPrimitive(
-                name,
-                'box',
-                (bx, by, 0.903, 0.0, 0.0, 0.0),
-                (0.50, 0.50, 0.006),
-                'building_spot_green',
-                False,
+                name=name,
+                shape='box',
+                pose=(bx, by, 0.903, 0.0, 0.0, 0.0),
+                size=(0.50, 0.50, 0.006),
+                color_key='building_spot_l2',
+                collision=False,
+                rulebook_name='Building Spot (L2)',
+                semantic_class='goal_target_structure',
             )
         )
     prims.append(
         ArenaPrimitive(
-            'l2_central_pillar',
-            'cylinder',
-            (0.0, 0.0, 1.30, 0.0, 0.0, 0.0),
-            (0.135, 0.80, 0.0),
-            'pillar_brown',
-            True,
+            name='central_pillar',
+            shape='cylinder',
+            pose=(0.0, 0.0, 1.30, 0.0, 0.0, 0.0),
+            size=(0.135, 0.80, 0.0),
+            color_key='central_pillar',
+            collision=True,
+            rulebook_name='Central Pillar',
+            semantic_class='goal_target_structure',
         )
     )
 
     # -------------------------------------------------------------------------
-    # 5. GAME OBJECTS (40 Earth Blocks, 12 Sky Blocks, Mustika Ball)
+    # 5. GAME OBJECTS (40 Earth Blocks, 12 Sky Blocks, Mustika Sphere)
     # -------------------------------------------------------------------------
     if include_game_objects:
-        # Mustika ball seated on Mustika Pillar (0.0, 4.25, 0.56)
+        # Mustika sphere (diameter 210 mm) seated in Mustika Pillar receptacle (diameter 180 mm, top z=0.50 m):
+        # z_center = 0.50 + sqrt(0.105^2 - 0.090^2) = 0.5541 m
         prims.append(
             ArenaPrimitive(
-                'mustika_ball',
-                'sphere',
-                (0.0, 4.25, 0.56, 0.0, 0.0, 0.0),
-                (0.105, 0.0, 0.0),
-                'mustika_yellow',
-                True,
+                name='mustika',
+                shape='sphere',
+                pose=(0.0, 4.25, 0.5541, 0.0, 0.0, 0.0),
+                size=(0.105, 0.0, 0.0),
+                color_key='mustika_sphere',
+                collision=True,
+                rulebook_name='Mustika (Sphere)',
+                semantic_class='game_piece',
             )
         )
 
         # 12 Sky Blocks (200 x 200 x 200 mm) on 5x5 grid in Ground Shared Area.
-        # EXACT pixel-verified orientations from ABU Robocon 2027 Rulebook V1.1 Figure 4 (Page 15):
+        # EXACT mirror-symmetric orientations from ABU Robocon 2027 Rulebook V1.1-1 Figure 4 (Page 15):
         #   Row 0 = North (+Y), Row 4 = South (-Y); Col 0 = West/Red (-X), Col 4 = East/Blue (+X).
         #   Mode 'H_NR_SB': Horizontal split, North (+Y) = RED,  South (-Y) = BLUE
         #   Mode 'H_NB_SR': Horizontal split, North (+Y) = BLUE, South (-Y) = RED
@@ -620,22 +745,18 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
             sx = gx - 0.50 + (col + 0.5) * 0.20
             sy = gy + 0.50 - (row + 0.5) * 0.20
             if mode == 'H_NR_SB':
-                # North (+Y) = RED, South (-Y) = BLUE
                 red_pose = (sx, sy + 0.05, 0.10, 0.0, 0.0, 0.0)
                 blue_pose = (sx, sy - 0.05, 0.10, 0.0, 0.0, 0.0)
                 half_size = (0.20, 0.10, 0.20)
             elif mode == 'H_NB_SR':
-                # North (+Y) = BLUE, South (-Y) = RED
                 blue_pose = (sx, sy + 0.05, 0.10, 0.0, 0.0, 0.0)
                 red_pose = (sx, sy - 0.05, 0.10, 0.0, 0.0, 0.0)
                 half_size = (0.20, 0.10, 0.20)
             elif mode == 'V_WR_EB':
-                # West (-X) = RED, East (+X) = BLUE
                 red_pose = (sx - 0.05, sy, 0.10, 0.0, 0.0, 0.0)
                 blue_pose = (sx + 0.05, sy, 0.10, 0.0, 0.0, 0.0)
                 half_size = (0.10, 0.20, 0.20)
             elif mode == 'V_WB_ER':
-                # West (-X) = BLUE, East (+X) = RED
                 blue_pose = (sx - 0.05, sy, 0.10, 0.0, 0.0, 0.0)
                 red_pose = (sx + 0.05, sy, 0.10, 0.0, 0.0, 0.0)
                 half_size = (0.10, 0.20, 0.20)
@@ -644,31 +765,35 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
 
             prims.append(
                 ArenaPrimitive(
-                    f'sky_block_{idx:02d}_red_half',
-                    'box',
-                    red_pose,
-                    half_size,
-                    'sky_block_red',
-                    True,
+                    name=f'sky_block_{idx:02d}_red_half',
+                    shape='box',
+                    pose=red_pose,
+                    size=half_size,
+                    color_key='sky_block_red',
+                    collision=True,
+                    rulebook_name='Sky Block',
+                    semantic_class='game_piece',
                 )
             )
             prims.append(
                 ArenaPrimitive(
-                    f'sky_block_{idx:02d}_blue_half',
-                    'box',
-                    blue_pose,
-                    half_size,
-                    'sky_block_blue',
-                    True,
+                    name=f'sky_block_{idx:02d}_blue_half',
+                    shape='box',
+                    pose=blue_pose,
+                    size=half_size,
+                    color_key='sky_block_blue',
+                    collision=True,
+                    rulebook_name='Sky Block',
+                    semantic_class='game_piece',
                 )
             )
 
-        # 20 Red + 20 Blue Earth Blocks (350 x 350 x 350 mm) in Storage Areas
+        # 20 Red + 20 Blue Earth Blocks (350 x 350 x 350 mm) in Storage Areas (max 2 stacked per Rule 4.1.3)
         side = 0.35
         pitch = 0.375
-        for team, cx, col_key in (
-            ('red', -4.50, 'earth_block_red'),
-            ('blue', 4.50, 'earth_block_blue'),
+        for team, cx, col_key, team_title in (
+            ('red', -4.50, 'earth_block_red', 'Red'),
+            ('blue', 4.50, 'earth_block_blue', 'Blue'),
         ):
             for i in range(20):
                 layer = i // 10
@@ -680,23 +805,49 @@ def build_exact_arena_primitives(include_game_objects: bool = True) -> List[Aren
                 ez = side * 0.5 + layer * side
                 prims.append(
                     ArenaPrimitive(
-                        f'earth_block_{team}_{i+1:02d}',
-                        'box',
-                        (ex, ey, ez, 0.0, 0.0, 0.0),
-                        (side, side, side),
-                        col_key,
-                        True,
+                        name=f'earth_block_{team}_{i+1:02d}',
+                        shape='box',
+                        pose=(ex, ey, ez, 0.0, 0.0, 0.0),
+                        size=(side, side, side),
+                        color_key=col_key,
+                        collision=True,
+                        rulebook_name=f'Earth Block ({team_title})',
+                        semantic_class='game_piece',
                     )
                 )
 
     return prims
 
 
+def get_arena_semantic_catalog(include_game_objects: bool = True) -> List[Dict[str, object]]:
+    """
+    Return the standardized semantic label catalog for every arena element and
+    game object (supporting vision / camera / traversability perception).
+    """
+    catalog: List[Dict[str, object]] = []
+    for prim in build_exact_arena_primitives(include_game_objects=include_game_objects):
+        catalog.append(
+            {
+                'name': prim.name,
+                'rulebook_name': prim.rulebook_name,
+                'semantic_class': prim.semantic_class,
+                'semantic_id': SEMANTIC_CLASS_IDS[prim.semantic_class],
+                'shape': prim.shape,
+                'pose': list(prim.pose),
+                'size': list(prim.size),
+                'color_key': prim.color_key,
+                'rgb_255': list(RULEBOOK_RGB[prim.color_key]),
+                'collision': prim.collision,
+            }
+        )
+    return catalog
+
+
 def write_exact_arena_sdf(output_path: str) -> None:
     """
     Generate a Gazebo Harmonic SDF 1.9 world file containing the exact ABU Robocon
-    2027 arena (Rulebook V1.1 & Appendix V1.1) plus the 0.70 x 0.70 m Builder Robot
-    spawned on Level 1.
+    2027 arena (Rulebook V1.1-1 & Appendix V1.1-1) plus the 0.70 x 0.70 m Builder Robot
+    spawned in Start/Retry Zone (Red) at (-4.35, -5.15, 0.00).
     """
     sdf = ET.Element('sdf', {'version': '1.9'})
     world = ET.SubElement(sdf, 'world', {'name': 'robocon_2027_l1_sandbox'})
@@ -760,7 +911,7 @@ def write_exact_arena_sdf(output_path: str) -> None:
                 ET.SubElement(mat, 'diffuse').text = c_str
                 ET.SubElement(mat, 'specular').text = '0.08 0.08 0.08 1.0'
 
-    # Add the Fusion 360 BR v7 Builder Robot (br_robot) starting at Red Ground Start/Retry Zone (-4.35, -5.15, 0.00)
+    # Add the Fusion 360 BR v7 Builder Robot (br_robot) starting in Start/Retry Zone (Red) (-4.35, -5.15, 0.00)
     br = ET.SubElement(world, 'model', {'name': 'br_robot'})
     ET.SubElement(br, 'pose').text = '-4.35 -5.15 0.00 0 0 1.5708'
     base = ET.SubElement(br, 'link', {'name': 'base_link'})
@@ -789,7 +940,7 @@ def write_exact_arena_sdf(output_path: str) -> None:
     ET.SubElement(m_vis, 'specular').text = '0.35 0.35 0.35 1'
 
     lidar = ET.SubElement(br, 'link', {'name': 'lidar_link'})
-    ET.SubElement(lidar, 'pose').text = '0 0 0.22 0 0 0'
+    ET.SubElement(lidar, 'pose').text = '0 0 0.25 0 0 0'
     lv = ET.SubElement(lidar, 'visual', {'name': 'lidar_visual'})
     lg = ET.SubElement(lv, 'geometry')
     lc = ET.SubElement(lg, 'cylinder')
@@ -841,3 +992,9 @@ def write_exact_arena_sdf(output_path: str) -> None:
     ET.indent(tree, space='  ')
     tree.write(output_path, encoding='utf-8', xml_declaration=True)
 
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        print('Usage: python3 -m br_nav_sandbox.arena_geometry <output_sdf_path>', file=sys.stderr)
+        sys.exit(2)
+    write_exact_arena_sdf(sys.argv[1])

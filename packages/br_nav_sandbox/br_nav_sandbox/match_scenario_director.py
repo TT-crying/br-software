@@ -8,9 +8,9 @@ the REAL live navigation stack (LiDAR -> Occupancy Grid -> EDT Traversability
 Costmap -> Cost-Aware A* Pathfinding -> Holonomic Mecanum Follower & 3-Stage
 Wheel-Lift Climber):
 
-  1. BR starts in Ground Start/Retry Zone (-4.35, -5.15, z=0.00m), drives via
-     Ground A* to Red Stairs, executes Wheel-Lift Climb onto Level 1, and waits
-     at the Red Transfer Area loading zone (-2.50, -1.30, z=0.60m).
+  1. BR starts in Start/Retry Zone (Red) (-4.35, -5.15, z=0.00m), drives via
+     Ground A* to L1 Stairs (Red), executes Wheel-Lift Climb onto Level 1, and waits
+     at Transfer Area (Red) (-2.50, -1.30, z=0.60m).
   2. OUR TR operates STRICTLY on the Ground Floor + Red Ramp + Red Transfer Area
      (Rules 3.2.1, 3.4.5, 4.3.1 — NEVER crosses into L1 beyond Transfer Area!),
      harvesting Earth Blocks from Red Storage Area and Sky Blocks from the
@@ -44,8 +44,10 @@ from geometry_msgs.msg import PointStamped, PoseStamped
 from nav_msgs.msg import Odometry
 from visualization_msgs.msg import Marker, MarkerArray
 
+from br_nav_sandbox.arena_geometry import rgb_norm
 
-# Exact Rulebook V1.1 / Appendix coordinates (meters)
+
+# Exact Rulebook V1.1-1 / Appendix V1.1-1 coordinates (meters)
 BR_START = (-4.35, -5.15, 0.00)
 TR_START = (-5.15, -5.15, 0.00)
 
@@ -59,8 +61,8 @@ BR_L2_PILLAR_APPROACH = (-0.62, 0.00, 0.90) # L2 standoff for Central Pillar (0.
 TOWER1_SPOT = (-2.72, -2.72, 0.60)          # Red Exclusive L1 Building Spot South
 TOWER2_SPOT = (0.00, 2.72, 0.60)            # L1 Shared Area Building Spot North
 TRANSFER_DROP = (-3.50, -1.30, 0.60)        # Red Transfer Area center
-CENTRAL_PILLAR_TOP = (0.00, 0.00, 1.78)     # Central Pillar receptacle (z=0.90 + 0.80 + ball)
-MUSTIKA_PILLAR_TOP = (0.00, 4.25, 0.58)
+CENTRAL_PILLAR_TOP = (0.00, 0.00, 1.754)    # Central Pillar receptacle (z=0.90 + 0.80 + 0.054 seated radius)
+MUSTIKA_PILLAR_TOP = (0.00, 4.25, 0.554)
 
 # TR Ground + Red Ramp + Transfer Area waypoints (STRICTLY Rule 3.2.1 / 4.3.1 compliant)
 TR_STORAGE_PICK = (-4.50, 4.10, 0.00)
@@ -865,19 +867,22 @@ class MatchScenarioDirectorNode(Node):
             m.scale.x = 0.35
             m.scale.y = 0.35
             m.scale.z = 0.35
-            m.color.r, m.color.g, m.color.b, m.color.a = 0.85, 0.22, 0.14, 0.98
+            cr, cg, cb = rgb_norm('earth_block_red')
+            m.color.r, m.color.g, m.color.b, m.color.a = cr, cg, cb, 0.98
         elif kind == 'sky':
             m.type = Marker.CUBE
             m.scale.x = 0.20
             m.scale.y = 0.20
             m.scale.z = 0.20
-            m.color.r, m.color.g, m.color.b, m.color.a = 0.95, 0.10, 0.15, 0.98
+            cr, cg, cb = rgb_norm('sky_block_red')
+            m.color.r, m.color.g, m.color.b, m.color.a = cr, cg, cb, 0.98
         else:  # mustika
             m.type = Marker.SPHERE
-            m.scale.x = 0.22
-            m.scale.y = 0.22
-            m.scale.z = 0.22
-            m.color.r, m.color.g, m.color.b, m.color.a = 1.00, 0.84, 0.05, 1.00
+            m.scale.x = 0.21
+            m.scale.y = 0.21
+            m.scale.z = 0.21
+            cr, cg, cb = rgb_norm('mustika_sphere')
+            m.color.r, m.color.g, m.color.b, m.color.a = cr, cg, cb, 1.00
         return m
 
     def _publish_objects_and_status(self, stamp) -> None:
@@ -903,7 +908,7 @@ class MatchScenarioDirectorNode(Node):
         else:
             m_array.markers.append(_del(1))
 
-        # Slot 2: Block resting in Red Transfer Area loading zone
+        # Slot 2: Block resting in Transfer Area (Red)
         if self.logic.transfer_block is not None:
             z_off = 0.175 if self.logic.transfer_block == 'earth' else 0.10
             m_array.markers.append(

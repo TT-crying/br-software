@@ -49,7 +49,7 @@ class TeleopGuiNode(Node):
             String, '/br_mission_status', self._mission_status_cb, 10
         )
         self.latest_status = (
-            'Mode: MANUAL | Zone: GROUND START ZONE (-4.35, -5.15, z=0.00m) | Wheel-Lift: IDLE'
+            'Mode: MANUAL | Area/Zone: Start/Retry Zone (Red) (-4.35, -5.15, z=0.00m) | Wheel-Lift: IDLE'
         )
         self.latest_mission_status = 'Mission: IDLE (Press G or click Run Full Match Demo)'
         self.auto_mode = False

@@ -21,7 +21,7 @@
     </light>
     <model name="robocon_2027_exact_arena">
       <static>true</static>
-      <link name="ground_slab_red">
+      <link name="ground_area_red">
         <pose>-2.7500 0.0000 -0.0500 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -43,7 +43,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="ground_slab_blue">
+      <link name="ground_area_blue">
         <pose>2.7500 0.0000 -0.0500 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -153,7 +153,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="ground_center_divider_south_1">
+      <link name="center_divider_fence_ground_south_1">
         <pose>0.0000 -5.1750 0.0250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -175,7 +175,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="ground_center_divider_south_2">
+      <link name="center_divider_fence_ground_south_2">
         <pose>0.0000 -3.3250 0.0250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -197,7 +197,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="ground_center_divider_north_1">
+      <link name="center_divider_fence_ground_north_1">
         <pose>0.0000 3.3750 0.0250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -219,7 +219,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="ground_center_divider_north_2">
+      <link name="center_divider_fence_ground_north_2">
         <pose>0.0000 5.1250 0.0250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -241,7 +241,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="red_start_retry_zone_1">
+      <link name="start_retry_zone_red_1">
         <pose>-5.1500 -5.1500 0.0030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -256,7 +256,7 @@
           </material>
         </visual>
       </link>
-      <link name="red_start_retry_zone_2">
+      <link name="start_retry_zone_red_2">
         <pose>-4.3500 -5.1500 0.0030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -271,7 +271,7 @@
           </material>
         </visual>
       </link>
-      <link name="blue_start_retry_zone_1">
+      <link name="start_retry_zone_blue_1">
         <pose>4.3500 -5.1500 0.0030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -286,7 +286,7 @@
           </material>
         </visual>
       </link>
-      <link name="blue_start_retry_zone_2">
+      <link name="start_retry_zone_blue_2">
         <pose>5.1500 -5.1500 0.0030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -301,7 +301,7 @@
           </material>
         </visual>
       </link>
-      <link name="red_storage_area">
+      <link name="storage_area_red">
         <pose>-4.5000 5.0000 0.0030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -310,13 +310,13 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
+            <ambient>0.9412 0.8235 0.8235 1.0</ambient>
+            <diffuse>0.9412 0.8235 0.8235 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
       </link>
-      <link name="blue_storage_area">
+      <link name="storage_area_blue">
         <pose>4.5000 5.0000 0.0030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -325,13 +325,13 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
+            <ambient>0.6667 0.8235 0.9020 1.0</ambient>
+            <diffuse>0.6667 0.8235 0.9020 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
       </link>
-      <link name="ground_shared_area_south">
+      <link name="ground_shared_area_sky_blocks">
         <pose>0.0000 -4.2500 0.0020 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -346,7 +346,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_0_0">
+      <link name="ground_shared_area_cell_0_0">
         <pose>-0.4000 -3.8500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -361,7 +361,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_0_1">
+      <link name="ground_shared_area_cell_0_1">
         <pose>-0.2000 -3.8500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -376,7 +376,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_0_2">
+      <link name="ground_shared_area_cell_0_2">
         <pose>0.0000 -3.8500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -391,7 +391,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_0_3">
+      <link name="ground_shared_area_cell_0_3">
         <pose>0.2000 -3.8500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -406,7 +406,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_0_4">
+      <link name="ground_shared_area_cell_0_4">
         <pose>0.4000 -3.8500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -421,7 +421,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_1_0">
+      <link name="ground_shared_area_cell_1_0">
         <pose>-0.4000 -4.0500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -436,7 +436,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_1_1">
+      <link name="ground_shared_area_cell_1_1">
         <pose>-0.2000 -4.0500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -451,7 +451,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_1_2">
+      <link name="ground_shared_area_cell_1_2">
         <pose>0.0000 -4.0500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -466,7 +466,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_1_3">
+      <link name="ground_shared_area_cell_1_3">
         <pose>0.2000 -4.0500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -481,7 +481,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_1_4">
+      <link name="ground_shared_area_cell_1_4">
         <pose>0.4000 -4.0500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -496,7 +496,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_2_0">
+      <link name="ground_shared_area_cell_2_0">
         <pose>-0.4000 -4.2500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -511,7 +511,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_2_1">
+      <link name="ground_shared_area_cell_2_1">
         <pose>-0.2000 -4.2500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -526,7 +526,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_2_2">
+      <link name="ground_shared_area_cell_2_2">
         <pose>0.0000 -4.2500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -541,7 +541,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_2_3">
+      <link name="ground_shared_area_cell_2_3">
         <pose>0.2000 -4.2500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -556,7 +556,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_2_4">
+      <link name="ground_shared_area_cell_2_4">
         <pose>0.4000 -4.2500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -571,7 +571,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_3_0">
+      <link name="ground_shared_area_cell_3_0">
         <pose>-0.4000 -4.4500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -586,7 +586,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_3_1">
+      <link name="ground_shared_area_cell_3_1">
         <pose>-0.2000 -4.4500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -601,7 +601,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_3_2">
+      <link name="ground_shared_area_cell_3_2">
         <pose>0.0000 -4.4500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -616,7 +616,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_3_3">
+      <link name="ground_shared_area_cell_3_3">
         <pose>0.2000 -4.4500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -631,7 +631,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_3_4">
+      <link name="ground_shared_area_cell_3_4">
         <pose>0.4000 -4.4500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -646,7 +646,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_4_0">
+      <link name="ground_shared_area_cell_4_0">
         <pose>-0.4000 -4.6500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -661,7 +661,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_4_1">
+      <link name="ground_shared_area_cell_4_1">
         <pose>-0.2000 -4.6500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -676,7 +676,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_4_2">
+      <link name="ground_shared_area_cell_4_2">
         <pose>0.0000 -4.6500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -691,7 +691,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_4_3">
+      <link name="ground_shared_area_cell_4_3">
         <pose>0.2000 -4.6500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -706,7 +706,7 @@
           </material>
         </visual>
       </link>
-      <link name="ground_shared_cell_4_4">
+      <link name="ground_shared_area_cell_4_4">
         <pose>0.4000 -4.6500 0.0040 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -721,7 +721,7 @@
           </material>
         </visual>
       </link>
-      <link name="mustika_ground_shared_area">
+      <link name="ground_shared_area_mustika">
         <pose>0.0000 4.2500 0.0020 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -760,7 +760,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="level_1_base">
+      <link name="l1_side_wall_base">
         <pose>0.0000 0.0000 0.3000 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -782,7 +782,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="level_1_red_floor">
+      <link name="level_1_area_red">
         <pose>-1.4850 0.0000 0.6010 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -797,7 +797,7 @@
           </material>
         </visual>
       </link>
-      <link name="level_1_blue_floor">
+      <link name="level_1_area_blue">
         <pose>1.4850 0.0000 0.6010 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -812,7 +812,7 @@
           </material>
         </visual>
       </link>
-      <link name="l1_barrier_north">
+      <link name="l1_perimeter_barrier_north">
         <pose>0.0000 2.9850 0.6250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -834,7 +834,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="l1_barrier_south">
+      <link name="l1_perimeter_barrier_south">
         <pose>0.0000 -2.9850 0.6250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -856,12 +856,12 @@
           </geometry>
         </collision>
       </link>
-      <link name="l1_barrier_west_lower">
-        <pose>-2.9850 -2.4000 0.6250 0.0000 0.0000 0.0000</pose>
+      <link name="l1_perimeter_barrier_west_south">
+        <pose>-2.9850 -2.3850 0.6250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
             <box>
-              <size>0.0300 1.2000 0.0500</size>
+              <size>0.0300 1.1700 0.0500</size>
             </box>
           </geometry>
           <material>
@@ -873,17 +873,17 @@
         <collision name="collision">
           <geometry>
             <box>
-              <size>0.0300 1.2000 0.0500</size>
+              <size>0.0300 1.1700 0.0500</size>
             </box>
           </geometry>
         </collision>
       </link>
-      <link name="l1_barrier_west_upper">
-        <pose>-2.9850 1.1000 0.6250 0.0000 0.0000 0.0000</pose>
+      <link name="l1_perimeter_barrier_west_north">
+        <pose>-2.9850 1.0850 0.6250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
             <box>
-              <size>0.0300 3.8000 0.0500</size>
+              <size>0.0300 3.7700 0.0500</size>
             </box>
           </geometry>
           <material>
@@ -895,17 +895,17 @@
         <collision name="collision">
           <geometry>
             <box>
-              <size>0.0300 3.8000 0.0500</size>
+              <size>0.0300 3.7700 0.0500</size>
             </box>
           </geometry>
         </collision>
       </link>
-      <link name="l1_barrier_east_lower">
-        <pose>2.9850 -2.4000 0.6250 0.0000 0.0000 0.0000</pose>
+      <link name="l1_perimeter_barrier_east_south">
+        <pose>2.9850 -2.3850 0.6250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
             <box>
-              <size>0.0300 1.2000 0.0500</size>
+              <size>0.0300 1.1700 0.0500</size>
             </box>
           </geometry>
           <material>
@@ -917,17 +917,17 @@
         <collision name="collision">
           <geometry>
             <box>
-              <size>0.0300 1.2000 0.0500</size>
+              <size>0.0300 1.1700 0.0500</size>
             </box>
           </geometry>
         </collision>
       </link>
-      <link name="l1_barrier_east_upper">
-        <pose>2.9850 1.1000 0.6250 0.0000 0.0000 0.0000</pose>
+      <link name="l1_perimeter_barrier_east_north">
+        <pose>2.9850 1.0850 0.6250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
             <box>
-              <size>0.0300 3.8000 0.0500</size>
+              <size>0.0300 3.7700 0.0500</size>
             </box>
           </geometry>
           <material>
@@ -939,12 +939,12 @@
         <collision name="collision">
           <geometry>
             <box>
-              <size>0.0300 3.8000 0.0500</size>
+              <size>0.0300 3.7700 0.0500</size>
             </box>
           </geometry>
         </collision>
       </link>
-      <link name="l1_center_divider_south">
+      <link name="center_divider_fence_l1_south">
         <pose>0.0000 -1.8600 0.6250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -966,7 +966,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="l1_center_divider_north">
+      <link name="center_divider_fence_l1_north">
         <pose>0.0000 1.8600 0.6250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1048,7 +1048,7 @@
           </material>
         </visual>
       </link>
-      <link name="l1_building_spot_red_north">
+      <link name="building_spot_l1_red_north">
         <pose>-2.7200 2.7200 0.6050 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1063,7 +1063,7 @@
           </material>
         </visual>
       </link>
-      <link name="l1_building_spot_red_south">
+      <link name="building_spot_l1_red_south">
         <pose>-2.7200 -2.7200 0.6050 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1078,7 +1078,7 @@
           </material>
         </visual>
       </link>
-      <link name="l1_building_spot_blue_north">
+      <link name="building_spot_l1_blue_north">
         <pose>2.7200 2.7200 0.6050 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1093,7 +1093,7 @@
           </material>
         </visual>
       </link>
-      <link name="l1_building_spot_blue_south">
+      <link name="building_spot_l1_blue_south">
         <pose>2.7200 -2.7200 0.6050 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1108,7 +1108,7 @@
           </material>
         </visual>
       </link>
-      <link name="l1_building_spot_shared_south">
+      <link name="building_spot_l1_shared_south">
         <pose>0.0000 -2.7200 0.6050 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1123,7 +1123,7 @@
           </material>
         </visual>
       </link>
-      <link name="l1_building_spot_shared_north">
+      <link name="building_spot_l1_shared_north">
         <pose>0.0000 2.7200 0.6050 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1138,7 +1138,7 @@
           </material>
         </visual>
       </link>
-      <link name="red_stair_1">
+      <link name="l1_stairs_red_step_1">
         <pose>-3.5000 -2.5500 0.0750 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1160,7 +1160,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="red_stair_2">
+      <link name="l1_stairs_red_step_2">
         <pose>-3.5000 -2.2500 0.1500 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1182,7 +1182,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="red_stair_3">
+      <link name="l1_stairs_red_step_3">
         <pose>-3.5000 -1.9500 0.2250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1204,7 +1204,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="red_transfer_area">
+      <link name="transfer_area_red">
         <pose>-3.5000 -1.3000 0.3000 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1226,7 +1226,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="red_ramp">
+      <link name="ramp_red">
         <pose>-3.5000 0.9500 0.2803 -0.1698 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1248,7 +1248,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="blue_stair_1">
+      <link name="l1_stairs_blue_step_1">
         <pose>3.5000 -2.5500 0.0750 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1270,7 +1270,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="blue_stair_2">
+      <link name="l1_stairs_blue_step_2">
         <pose>3.5000 -2.2500 0.1500 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1292,7 +1292,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="blue_stair_3">
+      <link name="l1_stairs_blue_step_3">
         <pose>3.5000 -1.9500 0.2250 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1314,7 +1314,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="blue_transfer_area">
+      <link name="transfer_area_blue">
         <pose>3.5000 -1.3000 0.3000 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1336,7 +1336,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="blue_ramp">
+      <link name="ramp_blue">
         <pose>3.5000 0.9500 0.2803 -0.1698 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1358,7 +1358,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="level_2_platform">
+      <link name="level_2_area">
         <pose>0.0000 0.0000 0.7500 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1380,7 +1380,7 @@
           </geometry>
         </collision>
       </link>
-      <link name="l2_building_spot_nw">
+      <link name="building_spot_l2_nw">
         <pose>-1.2500 1.2500 0.9030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1395,7 +1395,7 @@
           </material>
         </visual>
       </link>
-      <link name="l2_building_spot_ne">
+      <link name="building_spot_l2_ne">
         <pose>1.2500 1.2500 0.9030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1410,7 +1410,7 @@
           </material>
         </visual>
       </link>
-      <link name="l2_building_spot_sw">
+      <link name="building_spot_l2_sw">
         <pose>-1.2500 -1.2500 0.9030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1425,7 +1425,7 @@
           </material>
         </visual>
       </link>
-      <link name="l2_building_spot_se">
+      <link name="building_spot_l2_se">
         <pose>1.2500 -1.2500 0.9030 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1440,7 +1440,7 @@
           </material>
         </visual>
       </link>
-      <link name="l2_central_pillar">
+      <link name="central_pillar">
         <pose>0.0000 0.0000 1.3000 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
@@ -1464,8 +1464,8 @@
           </geometry>
         </collision>
       </link>
-      <link name="mustika_ball">
-        <pose>0.0000 4.2500 0.5600 0.0000 0.0000 0.0000</pose>
+      <link name="mustika">
+        <pose>0.0000 4.2500 0.5541 0.0000 0.0000 0.0000</pose>
         <visual name="visual">
           <geometry>
             <sphere>
@@ -1473,8 +1473,8 @@
             </sphere>
           </geometry>
           <material>
-            <ambient>0.9608 0.8039 0.0000 1.0</ambient>
-            <diffuse>0.9608 0.8039 0.0000 1.0</diffuse>
+            <ambient>1.0000 0.7216 0.1098 1.0</ambient>
+            <diffuse>1.0000 0.7216 0.1098 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2023,8 +2023,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2045,8 +2045,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2067,8 +2067,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2089,8 +2089,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2111,8 +2111,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2133,8 +2133,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2155,8 +2155,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2177,8 +2177,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2199,8 +2199,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2221,8 +2221,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2243,8 +2243,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2265,8 +2265,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2287,8 +2287,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2309,8 +2309,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2331,8 +2331,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2353,8 +2353,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2375,8 +2375,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2397,8 +2397,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2419,8 +2419,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2441,8 +2441,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8627 0.1490 0.1490 1.0</ambient>
-            <diffuse>0.8627 0.1490 0.1490 1.0</diffuse>
+            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
+            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2463,8 +2463,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2485,8 +2485,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2507,8 +2507,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2529,8 +2529,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2551,8 +2551,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2573,8 +2573,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2595,8 +2595,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2617,8 +2617,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2639,8 +2639,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2661,8 +2661,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2683,8 +2683,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2705,8 +2705,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2727,8 +2727,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2749,8 +2749,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2771,8 +2771,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2793,8 +2793,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2815,8 +2815,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2837,8 +2837,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2859,8 +2859,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2881,8 +2881,8 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1373 0.2157 0.8627 1.0</ambient>
-            <diffuse>0.1373 0.2157 0.8627 1.0</diffuse>
+            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
             <specular>0.08 0.08 0.08 1.0</specular>
           </material>
         </visual>
@@ -2934,7 +2934,7 @@
         </visual>
       </link>
       <link name="lidar_link">
-        <pose>0 0 0.22 0 0 0</pose>
+        <pose>0 0 0.25 0 0 0</pose>
         <visual name="lidar_visual">
           <geometry>
             <cylinder>

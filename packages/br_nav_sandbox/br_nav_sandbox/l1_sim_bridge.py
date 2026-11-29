@@ -8,7 +8,7 @@ Responsibilities
 ----------------
 1. Publishes the complete ROS 2 TF tree:
        map -> odom -> base_link -> lidar_link
-2. Supports starting at the Ground Floor Start/Retry Zone (-4.35, -5.15, z=0.00 m)
+2. Supports starting at Start/Retry Zone (Red) (-4.35, -5.15, z=0.00 m)
    AND transitioning across Ground (0.00 m) <-> Level 1 (+0.60 m) <-> Level 2 (+0.90 m)
    via:
      * Automatic ramp/stair elevation tracking when driving over Ramps or Stairs
@@ -23,6 +23,7 @@ Responsibilities
 
 from __future__ import annotations
 
+import json
 import math
 import threading
 import time
@@ -50,7 +51,12 @@ from sensor_msgs.msg import LaserScan
 from visualization_msgs.msg import Marker, MarkerArray
 import tf2_ros
 
-from br_nav_sandbox.arena_geometry import build_exact_arena_primitives, rgb_norm
+from br_nav_sandbox.arena_geometry import (
+    SEMANTIC_CLASS_IDS,
+    build_exact_arena_primitives,
+    get_arena_semantic_catalog,
+    rgb_norm,
+)
 
 
 Segment2D = Tuple[float, float, float, float]
@@ -542,7 +548,7 @@ class L1SimBridgeNode(Node):
         self._climb_start_pose: Tuple[float, float, float] = (self.x, self.y, self.z)
         self._climb_target_pose: Tuple[float, float, float] = (self.x, self.y, self.z)
         self._climb_stage_text: str = 'IDLE (4 Wheels Locked)'
-        self._zone_label: str = 'GROUND START ZONE (0.00m)'
+        self._zone_label: str = 'Start/Retry Zone (Red) (0.00m)'
         self._min_lidar_dist: float = 8.0
         self._safety_brake_active: bool = False
         self._collision_radius: float = 0.31
@@ -578,6 +584,7 @@ class L1SimBridgeNode(Node):
         self.odom_pub = self.create_publisher(Odometry, '/odom', 10)
         self.scan_pub = self.create_publisher(LaserScan, '/scan', 10)
         self.arena_pub = self.create_publisher(MarkerArray, '/br_arena_markers', latched_qos)
+        self.semantics_pub = self.create_publisher(String, '/br_arena_semantics', latched_qos)
         self.enemy_pub = self.create_publisher(MarkerArray, '/br_enemy_markers', 10)
         self.status_pub = self.create_publisher(String, '/br_climb_status', 10)
 
@@ -597,9 +604,11 @@ class L1SimBridgeNode(Node):
         self._enemy_br_pose: Tuple[float, float, float] = (0.15, -2.55, 0.60)
         self._enemy_tr_pose: Tuple[float, float, float] = (4.85, -4.40, 0.00)
 
-        # Publish the 3D ABU Robocon 2027 Arena MarkerArray immediately and at 0.5 Hz
+        # Publish the 3D ABU Robocon 2027 Arena MarkerArray & semantic catalog immediately and at 0.5 Hz
         self._arena_markers_msg = self._build_arena_marker_array()
+        self._arena_semantics_msg = self._build_semantics_msg()
         self.arena_pub.publish(self._arena_markers_msg)
+        self.semantics_pub.publish(self._arena_semantics_msg)
         self.arena_timer = self.create_timer(2.0, self._republish_arena_markers)
 
         # 20 Hz kinematics + wheel-lift climber + TF timer, 10 Hz LiDAR scan timer
@@ -607,7 +616,7 @@ class L1SimBridgeNode(Node):
         self.scan_timer = self.create_timer(0.10, self._publish_scan)
 
         self.get_logger().info(
-            f'L1SimBridgeNode started at Ground Start/Retry Zone ({self.x:.2f}, {self.y:.2f}, z={self.z:.2f}). '
+            f'L1SimBridgeNode started at Start/Retry Zone (Red) ({self.x:.2f}, {self.y:.2f}, z={self.z:.2f}). '
             f'Wheel-Lifting mechanism & Manual/Auto control ready.'
         )
 
@@ -660,8 +669,45 @@ class L1SimBridgeNode(Node):
 
         return m_array
 
+    def _build_semantics_msg(self) -> String:
+        """Build latched JSON catalog mapping arena primitives and match robots to semantic classes."""
+        payload = {
+            'semantic_class_ids': SEMANTIC_CLASS_IDS,
+            'arena_elements': get_arena_semantic_catalog(include_game_objects=True),
+            'match_robots': [
+                {
+                    'name': 'br_robot',
+                    'rulebook_name': 'Builder Robot (Red)',
+                    'semantic_class': 'teammate_robot',
+                    'semantic_id': SEMANTIC_CLASS_IDS['teammate_robot'],
+                },
+                {
+                    'name': 'our_tr',
+                    'rulebook_name': 'Transporter Robot (Red)',
+                    'semantic_class': 'teammate_robot',
+                    'semantic_id': SEMANTIC_CLASS_IDS['teammate_robot'],
+                },
+                {
+                    'name': 'enemy_br',
+                    'rulebook_name': 'Builder Robot (Blue)',
+                    'semantic_class': 'opponent_robot',
+                    'semantic_id': SEMANTIC_CLASS_IDS['opponent_robot'],
+                },
+                {
+                    'name': 'enemy_tr',
+                    'rulebook_name': 'Transporter Robot (Blue)',
+                    'semantic_class': 'opponent_robot',
+                    'semantic_id': SEMANTIC_CLASS_IDS['opponent_robot'],
+                },
+            ],
+        }
+        msg = String()
+        msg.data = json.dumps(payload)
+        return msg
+
     def _republish_arena_markers(self) -> None:
         self.arena_pub.publish(self._arena_markers_msg)
+        self.semantics_pub.publish(self._arena_semantics_msg)
 
     def _publish_static_transforms(self) -> None:
         now = self.get_clock().now().to_msg()
@@ -749,10 +795,10 @@ class L1SimBridgeNode(Node):
             self.pitch = 0.0
             self.yaw = 1.5707963
             self.vx = self.vy = self.wz = 0.0
-            self._zone_label = 'GROUND START ZONE (Red)'
+            self._zone_label = 'Start/Retry Zone (Red)'
             self._gz_odom_ignore_until = time.monotonic() + 0.5
             self._sync_gz_robot_pose(self.x, self.y, self.z, 0.0, self.yaw)
-            self.get_logger().info('Mission Reset: BR placed at Ground Start Zone (-4.35, -5.15, z=0.00m) in AUTO mode.')
+            self.get_logger().info('Mission Reset: BR placed at Start/Retry Zone (Red) (-4.35, -5.15, z=0.00m) in AUTO mode.')
         elif cmd == 'mission_climb_l1':
             self._start_wheel_lift_climb(-2.50, -1.30, 0.60)
             self.get_logger().info('Mission Wheel-Lift Climb: Ground -> Level 1 Transfer Staging (-2.50, -1.30, z=0.60m).')
@@ -1130,7 +1176,7 @@ class L1SimBridgeNode(Node):
         brake_str = ' | [SAFETY BRAKE!]' if self._safety_brake_active else ''
         status_msg = String()
         status_msg.data = (
-            f'Mode: {mode_str} | Zone: {self._zone_label} | '
+            f'Mode: {mode_str} | Area/Zone: {self._zone_label} | '
             f'Pose: ({self.x:.2f}, {self.y:.2f}, z={self.z:.2f}m) | '
             f'MinLiDAR: {self._min_lidar_dist:.2f}m | Wheel-Lift: {self._climb_stage_text} | '
             f'MatchRobots(TR/Enemy): {match_str}{brake_str}'
@@ -1147,9 +1193,9 @@ class L1SimBridgeNode(Node):
         map_frame = str(self.get_parameter('map_frame').value)
         m_array = MarkerArray()
         robots = (
-            (0, 'OUR TR (Red)', self._our_tr_pose, (0.88, 0.16, 0.16), (1.0, 0.80, 0.10), 0.52),
-            (1, 'ENEMY BR (Blue)', self._enemy_br_pose, (0.12, 0.25, 0.92), (1.0, 0.35, 0.05), 0.62),
-            (2, 'ENEMY TR (Blue)', self._enemy_tr_pose, (0.15, 0.60, 0.95), (1.0, 0.85, 0.15), 0.52),
+            (0, 'OUR TR (Red)', self._our_tr_pose, rgb_norm('start_retry_zone_red'), (1.0, 0.80, 0.10), 0.52),
+            (1, 'ENEMY BR (Blue)', self._enemy_br_pose, rgb_norm('start_retry_zone_blue'), (1.0, 0.35, 0.05), 0.62),
+            (2, 'ENEMY TR (Blue)', self._enemy_tr_pose, rgb_norm('transfer_area_blue'), (1.0, 0.85, 0.15), 0.52),
         )
         for idx, label, (rx, ry, rz), body_rgb, beacon_rgb, height_m in robots:
             body = Marker()

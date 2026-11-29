@@ -102,8 +102,8 @@ def is_point_restricted_on_l1(
     block_l2_footprint: bool = True,
 ) -> bool:
     """
-    Evaluate ABU Robocon 2027 Rulebook & Appendix V1.1 Level 1 structural boundaries
-    and restricted zones at world coordinate (wx, wy) in meters.
+    Evaluate ABU Robocon 2027 Rulebook & Appendix V1.1-1 Level 1 structural boundaries
+    and restricted areas at world coordinate (wx, wy) in meters.
     """
     side = team_side.strip().lower()
 
@@ -147,8 +147,8 @@ def is_point_restricted_on_level(
     team_side: str = 'red',
 ) -> bool:
     """
-    Evaluate ABU Robocon 2027 Rulebook & Appendix V1.1 structural boundaries and
-    restricted zones on any of the three competition elevations:
+    Evaluate ABU Robocon 2027 Rulebook & Appendix V1.1-1 structural boundaries and
+    restricted areas on any of the three competition elevations:
       * 'ground'  (z = 0.00 m): 11x11 m Ground Area, excluding L1 platform walls,
                                 Ground Center Dividers, Mustika Pillar, and opponent side
       * 'level_1' (z = 0.60 m): 5940x5940 mm L1 inner floor + team Transfer Area + L1 Shared Areas
@@ -171,10 +171,10 @@ def is_point_restricted_on_level(
     side = team_side.strip().lower()
     if not (-5.50 <= wx <= 5.50 and -5.50 <= wy <= 5.50):
         return True
-    # Solid Level 1 base + Stairs/Transfer Area footprint
+    # Solid Level 1 base + Stairs/Transfer Area/Ramp footprint (y in [-2.70, +2.70])
     if -3.00 <= wx <= 3.00 and -3.00 <= wy <= 3.00:
         return True
-    if 3.00 <= abs(wx) <= 4.00 and -2.70 <= wy <= 1.80:
+    if 3.00 <= abs(wx) <= 4.00 and -2.70 <= wy <= 2.70:
         return True
     # Ground Center Divider fences (30 mm thick)
     if abs(wx) <= 0.015 and (
@@ -304,7 +304,7 @@ class TraversabilityCostmapGenerator:
             # Ground level
             restricted = ~((wx >= -5.50) & (wx <= 5.50) & (wy >= -5.50) & (wy <= 5.50))
             restricted |= (wx >= -3.00) & (wx <= 3.00) & (wy >= -3.00) & (wy <= 3.00)
-            restricted |= (np.abs(wx) >= 3.00) & (np.abs(wx) <= 4.00) & (wy >= -2.70) & (wy <= 1.80)
+            restricted |= (np.abs(wx) >= 3.00) & (np.abs(wx) <= 4.00) & (wy >= -2.70) & (wy <= 2.70)
             restricted |= (np.abs(wx) <= 0.015) & (
                 ((wy >= -5.50) & (wy <= -4.85))
                 | ((wy >= -3.65) & (wy <= -3.00))

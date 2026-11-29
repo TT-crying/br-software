@@ -32,7 +32,7 @@ $$
 
 1. **`map -> odom` (${}^{m}T_{o}$)**: Corrects long-term odometry drift using global localization (identity $I_3$ when initialized without drift).
 2. **`odom -> base_link` (${}^{o}T_{b}$)**: Continuously integrated from wheel encoder / mecanum odometry (`/odom`) at 20–50 Hz.
-3. **`base_link -> lidar_link` (${}^{b}T_{\ell}$)**: Fixed rigid mounting offset $(\Delta x_\ell, \Delta y_\ell, \Delta z_\ell) = (0.0, 0.0, +0.22\text{ m})$ above `base_link`.
+3. **`base_link -> lidar_link` (${}^{b}T_{\ell}$)**: Fixed rigid mounting offset $(\Delta x_\ell, \Delta y_\ell, \Delta z_\ell) = (0.0, 0.0, +0.25\text{ m})$ above `base_link`.
 
 Given a 2D LiDAR range measurement $r_i$ at beam angle $\alpha_i = \alpha_{\min} + i \cdot \Delta\alpha$ in the `lidar_link` frame, its Cartesian hit coordinate in the `map` frame is:
 
