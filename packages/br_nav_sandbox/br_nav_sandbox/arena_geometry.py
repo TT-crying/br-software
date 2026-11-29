@@ -88,9 +88,27 @@ SEMANTIC_CLASS_IDS: Dict[str, int] = {
 
 
 def rgb_norm(color_key: str) -> Tuple[float, float, float]:
-    """Return normalized (0.0-1.0) RGB triplet for a Rulebook color key."""
+    """Return normalized (0.0-1.0) sRGB triplet for a Rulebook color key (RViz2)."""
     r, g, b = RULEBOOK_RGB[color_key]
     return (r / 255.0, g / 255.0, b / 255.0)
+
+
+def srgb_channel_to_linear(c_255: float) -> float:
+    """Convert an 8-bit sRGB channel (0..255) to linear RGB (0.0..1.0) per IEC 61966-2-1."""
+    c = max(0.0, min(1.0, float(c_255) / 255.0))
+    if c <= 0.04045:
+        return c / 12.92
+    return ((c + 0.055) / 1.055) ** 2.4
+
+
+def rgb_linear(color_key: str) -> Tuple[float, float, float]:
+    """Return linear RGB (0.0..1.0) for Gazebo Harmonic Ogre2 PBR materials."""
+    r, g, b = RULEBOOK_RGB[color_key]
+    return (
+        srgb_channel_to_linear(r),
+        srgb_channel_to_linear(g),
+        srgb_channel_to_linear(b),
+    )
 
 
 @dataclass
@@ -878,6 +896,11 @@ def write_exact_arena_sdf(output_path: str) -> None:
     ET.SubElement(light, 'diffuse').text = '0.88 0.88 0.88 1'
     ET.SubElement(light, 'specular').text = '0.2 0.2 0.2 1'
 
+    scene = ET.SubElement(world, 'scene')
+    ET.SubElement(scene, 'ambient').text = '0.35 0.35 0.35 1'
+    ET.SubElement(scene, 'background').text = '0.82 0.85 0.88 1'
+    ET.SubElement(scene, 'shadows').text = 'true'
+
     arena_model = ET.SubElement(world, 'model', {'name': 'robocon_2027_exact_arena'})
     ET.SubElement(arena_model, 'static').text = 'true'
 
@@ -904,12 +927,12 @@ def write_exact_arena_sdf(output_path: str) -> None:
                 ET.SubElement(s, 'radius').text = f'{prim.size[0]:.4f}'
 
             if tag == 'visual':
-                cr, cg, cb = rgb_norm(prim.color_key)
+                cr, cg, cb = rgb_linear(prim.color_key)
                 mat = ET.SubElement(elem, 'material')
                 c_str = f'{cr:.4f} {cg:.4f} {cb:.4f} 1.0'
                 ET.SubElement(mat, 'ambient').text = c_str
                 ET.SubElement(mat, 'diffuse').text = c_str
-                ET.SubElement(mat, 'specular').text = '0.08 0.08 0.08 1.0'
+                ET.SubElement(mat, 'specular').text = '0.04 0.04 0.04 1.0'
 
     # Add the Fusion 360 BR v7 Builder Robot (br_robot) starting in Start/Retry Zone (Red) (-4.35, -5.15, 0.00)
     br = ET.SubElement(world, 'model', {'name': 'br_robot'})

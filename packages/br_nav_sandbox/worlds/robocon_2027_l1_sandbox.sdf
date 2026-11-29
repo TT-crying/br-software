@@ -19,6 +19,11 @@
       <diffuse>0.88 0.88 0.88 1</diffuse>
       <specular>0.2 0.2 0.2 1</specular>
     </light>
+    <scene>
+      <ambient>0.35 0.35 0.35 1</ambient>
+      <background>0.82 0.85 0.88 1</background>
+      <shadows>true</shadows>
+    </scene>
     <model name="robocon_2027_exact_arena">
       <static>true</static>
       <link name="ground_area_red">
@@ -30,9 +35,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9412 0.8235 0.8235 1.0</ambient>
-            <diffuse>0.9412 0.8235 0.8235 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.8714 0.6445 0.6445 1.0</ambient>
+            <diffuse>0.8714 0.6445 0.6445 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -52,9 +57,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.6667 0.8235 0.9020 1.0</ambient>
-            <diffuse>0.6667 0.8235 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.4020 0.6445 0.7913 1.0</ambient>
+            <diffuse>0.4020 0.6445 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -74,9 +79,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -96,9 +101,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -118,9 +123,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -140,9 +145,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -162,9 +167,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -184,9 +189,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -206,9 +211,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -228,9 +233,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -250,9 +255,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -265,9 +270,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -280,9 +285,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -295,9 +300,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -310,9 +315,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9412 0.8235 0.8235 1.0</ambient>
-            <diffuse>0.9412 0.8235 0.8235 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.8714 0.6445 0.6445 1.0</ambient>
+            <diffuse>0.8714 0.6445 0.6445 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -325,9 +330,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.6667 0.8235 0.9020 1.0</ambient>
-            <diffuse>0.6667 0.8235 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.4020 0.6445 0.7913 1.0</ambient>
+            <diffuse>0.4020 0.6445 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -340,9 +345,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -355,9 +360,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -370,9 +375,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -385,9 +390,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -400,9 +405,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -415,9 +420,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -430,9 +435,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -445,9 +450,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -460,9 +465,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -475,9 +480,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -490,9 +495,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -505,9 +510,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -520,9 +525,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -535,9 +540,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.2157 0.2157 0.2353 1.0</ambient>
-            <diffuse>0.2157 0.2157 0.2353 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0382 0.0382 0.0452 1.0</ambient>
+            <diffuse>0.0382 0.0382 0.0452 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -550,9 +555,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -565,9 +570,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -580,9 +585,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -595,9 +600,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -610,9 +615,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -625,9 +630,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -640,9 +645,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -655,9 +660,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -670,9 +675,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -685,9 +690,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -700,9 +705,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -715,9 +720,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -730,9 +735,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -746,9 +751,9 @@
             </cylinder>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -769,9 +774,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -791,9 +796,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9216 0.7059 0.6275 1.0</ambient>
-            <diffuse>0.9216 0.7059 0.6275 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.8308 0.4564 0.3515 1.0</ambient>
+            <diffuse>0.8308 0.4564 0.3515 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -806,9 +811,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.5882 0.8431 0.8627 1.0</ambient>
-            <diffuse>0.5882 0.8431 0.8627 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.3050 0.6795 0.7157 1.0</ambient>
+            <diffuse>0.3050 0.6795 0.7157 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -821,9 +826,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -843,9 +848,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -865,9 +870,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -887,9 +892,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -909,9 +914,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -931,9 +936,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -953,9 +958,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -975,9 +980,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -997,9 +1002,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1012,9 +1017,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.9412 0.7843 1.0</ambient>
-            <diffuse>0.9608 0.9412 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.8714 0.5776 1.0</ambient>
+            <diffuse>0.9131 0.8714 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1027,9 +1032,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1042,9 +1047,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1057,9 +1062,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1072,9 +1077,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1087,9 +1092,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1102,9 +1107,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1117,9 +1122,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1132,9 +1137,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1147,9 +1152,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9216 0.7059 0.6275 1.0</ambient>
-            <diffuse>0.9216 0.7059 0.6275 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.8308 0.4564 0.3515 1.0</ambient>
+            <diffuse>0.8308 0.4564 0.3515 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1169,9 +1174,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9216 0.7059 0.6275 1.0</ambient>
-            <diffuse>0.9216 0.7059 0.6275 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.8308 0.4564 0.3515 1.0</ambient>
+            <diffuse>0.8308 0.4564 0.3515 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1191,9 +1196,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9216 0.7059 0.6275 1.0</ambient>
-            <diffuse>0.9216 0.7059 0.6275 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.8308 0.4564 0.3515 1.0</ambient>
+            <diffuse>0.8308 0.4564 0.3515 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1213,9 +1218,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9608 0.6667 0.2353 1.0</ambient>
-            <diffuse>0.9608 0.6667 0.2353 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.9131 0.4020 0.0452 1.0</ambient>
+            <diffuse>0.9131 0.4020 0.0452 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1235,9 +1240,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7843 0.5882 0.5490 1.0</ambient>
-            <diffuse>0.7843 0.5882 0.5490 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5776 0.3050 0.2623 1.0</ambient>
+            <diffuse>0.5776 0.3050 0.2623 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1257,9 +1262,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.5882 0.8431 0.8627 1.0</ambient>
-            <diffuse>0.5882 0.8431 0.8627 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.3050 0.6795 0.7157 1.0</ambient>
+            <diffuse>0.3050 0.6795 0.7157 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1279,9 +1284,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.5882 0.8431 0.8627 1.0</ambient>
-            <diffuse>0.5882 0.8431 0.8627 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.3050 0.6795 0.7157 1.0</ambient>
+            <diffuse>0.3050 0.6795 0.7157 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1301,9 +1306,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.5882 0.8431 0.8627 1.0</ambient>
-            <diffuse>0.5882 0.8431 0.8627 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.3050 0.6795 0.7157 1.0</ambient>
+            <diffuse>0.3050 0.6795 0.7157 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1323,9 +1328,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.2353 0.6667 0.9608 1.0</ambient>
-            <diffuse>0.2353 0.6667 0.9608 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0452 0.4020 0.9131 1.0</ambient>
+            <diffuse>0.0452 0.4020 0.9131 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1345,9 +1350,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.5098 0.7059 0.7843 1.0</ambient>
-            <diffuse>0.5098 0.7059 0.7843 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.2232 0.4564 0.5776 1.0</ambient>
+            <diffuse>0.2232 0.4564 0.5776 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1367,9 +1372,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.7451 0.7451 0.7255 1.0</ambient>
-            <diffuse>0.7451 0.7451 0.7255 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.5149 0.5149 0.4851 1.0</ambient>
+            <diffuse>0.5149 0.5149 0.4851 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1389,9 +1394,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1404,9 +1409,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1419,9 +1424,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1434,9 +1439,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.3922 0.1961 1.0</ambient>
-            <diffuse>0.1569 0.3922 0.1961 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.1274 0.0319 1.0</ambient>
+            <diffuse>0.0212 0.1274 0.0319 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
       </link>
@@ -1450,9 +1455,9 @@
             </cylinder>
           </geometry>
           <material>
-            <ambient>0.3922 0.2431 0.0000 1.0</ambient>
-            <diffuse>0.3922 0.2431 0.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.1274 0.0482 0.0000 1.0</ambient>
+            <diffuse>0.1274 0.0482 0.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1473,9 +1478,9 @@
             </sphere>
           </geometry>
           <material>
-            <ambient>1.0000 0.7216 0.1098 1.0</ambient>
-            <diffuse>1.0000 0.7216 0.1098 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>1.0000 0.4793 0.0116 1.0</ambient>
+            <diffuse>1.0000 0.4793 0.0116 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1495,9 +1500,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1517,9 +1522,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1539,9 +1544,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1561,9 +1566,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1583,9 +1588,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1605,9 +1610,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1627,9 +1632,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1649,9 +1654,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1671,9 +1676,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1693,9 +1698,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1715,9 +1720,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1737,9 +1742,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1759,9 +1764,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1781,9 +1786,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1803,9 +1808,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1825,9 +1830,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1847,9 +1852,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1869,9 +1874,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1891,9 +1896,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1913,9 +1918,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1935,9 +1940,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1957,9 +1962,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -1979,9 +1984,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.9020 0.1765 0.1765 1.0</ambient>
-            <diffuse>0.9020 0.1765 0.1765 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7913 0.0262 0.0262 1.0</ambient>
+            <diffuse>0.7913 0.0262 0.0262 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2001,9 +2006,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1569 0.2549 0.9020 1.0</ambient>
-            <diffuse>0.1569 0.2549 0.9020 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0212 0.0529 0.7913 1.0</ambient>
+            <diffuse>0.0212 0.0529 0.7913 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2023,9 +2028,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2045,9 +2050,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2067,9 +2072,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2089,9 +2094,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2111,9 +2116,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2133,9 +2138,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2155,9 +2160,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2177,9 +2182,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2199,9 +2204,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2221,9 +2226,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2243,9 +2248,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2265,9 +2270,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2287,9 +2292,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2309,9 +2314,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2331,9 +2336,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2353,9 +2358,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2375,9 +2380,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2397,9 +2402,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2419,9 +2424,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2441,9 +2446,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.8745 0.1333 0.1333 1.0</ambient>
-            <diffuse>0.8745 0.1333 0.1333 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.7379 0.0160 0.0160 1.0</ambient>
+            <diffuse>0.7379 0.0160 0.0160 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2463,9 +2468,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2485,9 +2490,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2507,9 +2512,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2529,9 +2534,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2551,9 +2556,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2573,9 +2578,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2595,9 +2600,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2617,9 +2622,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2639,9 +2644,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2661,9 +2666,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2683,9 +2688,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2705,9 +2710,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2727,9 +2732,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2749,9 +2754,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2771,9 +2776,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2793,9 +2798,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2815,9 +2820,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2837,9 +2842,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2859,9 +2864,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">
@@ -2881,9 +2886,9 @@
             </box>
           </geometry>
           <material>
-            <ambient>0.1961 0.0000 1.0000 1.0</ambient>
-            <diffuse>0.1961 0.0000 1.0000 1.0</diffuse>
-            <specular>0.08 0.08 0.08 1.0</specular>
+            <ambient>0.0319 0.0000 1.0000 1.0</ambient>
+            <diffuse>0.0319 0.0000 1.0000 1.0</diffuse>
+            <specular>0.04 0.04 0.04 1.0</specular>
           </material>
         </visual>
         <collision name="collision">

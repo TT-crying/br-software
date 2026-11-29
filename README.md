@@ -92,13 +92,15 @@ gz sim --version
 
 ```bash
 mkdir -p ~/robocon_ws/src && cd ~/robocon_ws/src
-git clone https://github.com/jiean2306/robocon2027-br-navigation.git
+git clone https://github.com/jiean2306/br-software.git robocon2027-br-navigation
 cd ~/robocon_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y || true
 colcon build --symlink-install
 source install/setup.bash
 ```
+
+*(Repository moved on GitHub to `https://github.com/jiean2306/br-software.git`; cloning into `robocon2027-br-navigation` keeps the existing local folder name, or clone directly without the second argument.)*
 
 *(If `colcon` is installed via `pip --user` instead of `apt`, run `export PATH="$HOME/.local/bin:$PATH"` before `colcon build`.)*
 
@@ -220,7 +222,18 @@ In the left **Views** panel of `br_unified_view.rviz`, double-click either prese
 
 ---
 
-## 7. Where to Continue Next
+## 7. Color Accuracy & Verification (sRGB vs. Gazebo Linear RGB)
+
+- **Exact Rulebook `0–255` Table:** `RULEBOOK_RGB` in `packages/br_nav_sandbox/br_nav_sandbox/arena_geometry.py` stores the exact `0–255` sRGB integers from **Rulebook V1.1-1 Section 14 (pages 30–31)** (used directly via `rgb_norm()` for RViz2 markers).
+- **Gazebo Harmonic (`ogre2`) Linear Conversion:** Ogre2 PBR materials treat SDF `<ambient>` / `<diffuse>` values as **linear RGB** rather than sRGB. `write_exact_arena_sdf()` and `gz_overlay_bridge.py` convert every color using IEC 61966-2-1 sRGB → linear RGB (`rgb_linear()`) so `50-0-255` Blue (`Start/Retry Zone`, `L1 Retry Zone`), `40-100-50` Green (`Building Spot`), `100-62-0` Brown (`Pillars`, `Fences`), and `245-170-60` Orange (`Transfer Area`) render true to the Rulebook swatches without purple-shifting or wash-out in both the viewport and Gazebo cameras.
+- **Regenerate the SDF after any color/geometry edit:**
+  ```bash
+  python3 -m br_nav_sandbox.arena_geometry packages/br_nav_sandbox/worlds/robocon_2027_l1_sandbox.sdf
+  ```
+
+---
+
+## 8. Where to Continue Next
 
 Read [`packages/br_nav_sandbox/SOFTWARE_TEAM_PLAYBOOK.md`](packages/br_nav_sandbox/SOFTWARE_TEAM_PLAYBOOK.md) for the complete Rulebook V1.1-1 breakdown and engineering roadmap. Priority next tasks for the team:
 

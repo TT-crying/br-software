@@ -12,6 +12,8 @@ from br_nav_sandbox.arena_geometry import (
     SEMANTIC_CLASS_IDS,
     build_exact_arena_primitives,
     get_arena_semantic_catalog,
+    rgb_linear,
+    srgb_channel_to_linear,
 )
 from br_nav_sandbox.traversability_costmap import is_point_restricted_on_level
 
@@ -124,6 +126,25 @@ def test_l1_perimeter_barrier_no_corner_overlap_and_ramp_costmap_bounds():
     assert is_point_restricted_on_level(3.50, 2.20, level='ground', team_side='blue')
 
 
+def test_srgb_to_linear_conversion_fixes_blue_purple_shift():
+    # Blue Start/Retry Zone (50-0-255) must convert red 50/255 (~0.1961 sRGB) to ~0.0319 linear
+    # so Ogre2 does not gamma-boost it into purple.
+    lr, lg, lb = rgb_linear('start_retry_zone_blue')
+    assert abs(lr - 0.031896) < 1e-4
+    assert lg == 0.0
+    assert lb == 1.0
+
+    # Round-trip linear -> sRGB recovers every RULEBOOK_RGB entry within 0.5/255
+    for key, (r255, g255, b255) in RULEBOOK_RGB.items():
+        for ch_255 in (r255, g255, b255):
+            lin = srgb_channel_to_linear(ch_255)
+            if lin <= 0.0031308:
+                srgb_unit = 12.92 * lin
+            else:
+                srgb_unit = 1.055 * (lin ** (1.0 / 2.4)) - 0.055
+            assert abs(srgb_unit * 255.0 - ch_255) < 0.5, f'Round-trip mismatch for {key}'
+
+
 def test_generated_sdf_integrity_and_colors():
     pkg_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     sdf_path = os.path.join(pkg_root, 'worlds', 'robocon_2027_l1_sandbox.sdf')
@@ -131,17 +152,28 @@ def test_generated_sdf_integrity_and_colors():
 
     tree = ET.parse(sdf_path)
     root = tree.getroot()
+    scene_ambient = root.find('.//world/scene/ambient')
+    assert scene_ambient is not None
+
     arena_model = root.find('.//model[@name="robocon_2027_exact_arena"]')
     assert arena_model is not None
     links = arena_model.findall('link')
     assert len(links) == 146
 
-    storage_red = arena_model.find('./link[@name="storage_area_red"]/visual/material/diffuse')
-    assert storage_red is not None
-    r, g, b, _ = [float(v) for v in storage_red.text.split()]
-    assert abs(r - 240.0 / 255.0) < 1e-3
-    assert abs(g - 210.0 / 255.0) < 1e-3
-    assert abs(b - 210.0 / 255.0) < 1e-3
+    for link_name, color_key in (
+        ('storage_area_red', 'storage_area_red'),
+        ('start_retry_zone_blue_1', 'start_retry_zone_blue'),
+        ('building_spot_l1_red_south', 'building_spot_l1'),
+        ('transfer_area_red', 'transfer_area_red'),
+        ('mustika', 'mustika_sphere'),
+    ):
+        diff_el = arena_model.find(f'./link[@name="{link_name}"]/visual/material/diffuse')
+        assert diff_el is not None, f'Missing diffuse for {link_name}'
+        r, g, b, _ = [float(v) for v in diff_el.text.split()]
+        er, eg, eb = rgb_linear(color_key)
+        assert abs(r - er) < 1e-3 and abs(g - eg) < 1e-3 and abs(b - eb) < 1e-3, (
+            f'SDF linear color mismatch for {link_name}: {(r, g, b)} != {(er, eg, eb)}'
+        )
 
     lidar_pose = root.find('.//model[@name="br_robot"]/link[@name="lidar_link"]/pose')
     assert lidar_pose is not None

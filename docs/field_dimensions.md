@@ -36,6 +36,8 @@ Single source of truth in code: `packages/br_nav_sandbox/br_nav_sandbox/arena_ge
 
 ## 2. Official Section 14 Colors & Materials (`RULEBOOK_RGB`)
 
+> **sRGB vs. Gazebo Harmonic (`ogre2`) Linear RGB:** `RULEBOOK_RGB` stores the exact `0–255` sRGB values below (used normalized via `rgb_norm()` in RViz2). Because Gazebo Harmonic's `ogre2` PBR engine expects **linear** RGB in `<ambient>`/`<diffuse>`, `write_exact_arena_sdf()` and `gz_overlay_bridge.py` convert sRGB → linear RGB per IEC 61966-2-1 (`rgb_linear()`) so colors (especially `50-0-255` Blue, `40-100-50` Green, and `100-62-0` Brown) render true to the Rulebook swatches without purple-shifting or wash-out.
+
 | Rulebook Item (`color_key`) | Material | RGB `(R-G-B)` |
 | :--- | :--- | :--- |
 | Ground Area (Red) (`ground_area_red`) | Plywood, Water Paint | `240-210-210` |

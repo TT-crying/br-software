@@ -41,8 +41,28 @@ except Exception:
     GZ_AVAILABLE = False
 
 
-def _set_gz_material(gz_marker, r: float, g: float, b: float, a: float, emissive_scale: float = 0.65) -> None:
+def _srgb_unit_to_linear(c: float) -> float:
+    """Convert normalized sRGB (0.0..1.0) to linear RGB (0.0..1.0) per IEC 61966-2-1."""
+    c_clamped = max(0.0, min(1.0, float(c)))
+    if c_clamped <= 0.04045:
+        return c_clamped / 12.92
+    return ((c_clamped + 0.055) / 1.055) ** 2.4
+
+
+def _set_gz_material(
+    gz_marker,
+    r: float,
+    g: float,
+    b: float,
+    a: float,
+    emissive_scale: float = 0.65,
+    srgb_input: bool = False,
+) -> None:
     """Populate ambient, diffuse, and emissive RGBA colors on a gz.msgs.Marker."""
+    if srgb_input:
+        r = _srgb_unit_to_linear(r)
+        g = _srgb_unit_to_linear(g)
+        b = _srgb_unit_to_linear(b)
     for ch in (gz_marker.material.ambient, gz_marker.material.diffuse):
         ch.r = float(r)
         ch.g = float(g)
@@ -319,7 +339,13 @@ class GazeboOverlayBridgeNode(Node):
                         gz_r.scale.y = float(rm.scale.y)
                         gz_r.scale.z = float(rm.scale.z)
                         _set_gz_material(
-                            gz_r, rm.color.r, rm.color.g, rm.color.b, rm.color.a, emissive_scale=0.35
+                            gz_r,
+                            rm.color.r,
+                            rm.color.g,
+                            rm.color.b,
+                            rm.color.a,
+                            emissive_scale=0.35,
+                            srgb_input=True,
                         )
                     mv.marker.add().CopyFrom(gz_r)
 
@@ -348,7 +374,13 @@ class GazeboOverlayBridgeNode(Node):
                         gz_o.scale.y = float(rm.scale.y)
                         gz_o.scale.z = float(rm.scale.z)
                         _set_gz_material(
-                            gz_o, rm.color.r, rm.color.g, rm.color.b, rm.color.a, emissive_scale=0.45
+                            gz_o,
+                            rm.color.r,
+                            rm.color.g,
+                            rm.color.b,
+                            rm.color.a,
+                            emissive_scale=0.45,
+                            srgb_input=True,
                         )
                     mv.marker.add().CopyFrom(gz_o)
 
