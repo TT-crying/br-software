@@ -89,6 +89,8 @@ class ClimbManager(Node):
 
         self.odom_x = 0.0
         self.odom_vx = 0.0
+        self.odom_raw = (0.0, 0.0, 0.0)
+        self.odom_ref = (0.0, 0.0, 0.0)      # odom pose at the start of the plan: origin and heading of the plan's x axis
         self.body = None
         self.body_t = 0.0
         self.tof = []
@@ -121,7 +123,15 @@ class ClimbManager(Node):
 
     # ------------------------------------------------------------------ inputs
     def _on_odom(self, m):
-        self.odom_x, self.odom_vx = m.pose.pose.position.x, m.twist.twist.linear.x
+        # odom_x = distance travelled along the heading the robot had when the plan started (the plan's x axis), NOT the odom frame's x:
+        # after a navigation turn the robot can face any way (in the arena it starts facing north and reaches the ramp facing south),
+        # and with plain odom x a forward drive would count backwards and never reach its target.
+        o = m.pose.pose
+        q = o.orientation
+        self.odom_raw = (o.position.x, o.position.y, math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z)))
+        rx, ry, ryaw = self.odom_ref
+        self.odom_x = (o.position.x - rx) * math.cos(ryaw) + (o.position.y - ry) * math.sin(ryaw)
+        self.odom_vx = m.twist.twist.linear.x
 
     def _on_body(self, m):
         self.body, self.body_t = m, time.monotonic()
@@ -273,6 +283,8 @@ class ClimbManager(Node):
         """Localise the chassis against the first riser. Plan drive targets are absolute positions along the
         terrain, so knowing where we are is all that is needed (no corrective move)."""
         self.start_D = float(plan["start_D"])
+        self.odom_ref = self.odom_raw                   # the plan's x axis = where the robot is facing now
+        self.odom_x = 0.0
         self.x0 = self.odom_x
         risers = plan["terrain"]
         if not self.get_parameter("use_tof_align").value or not risers:

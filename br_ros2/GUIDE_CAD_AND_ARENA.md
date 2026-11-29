@@ -285,3 +285,11 @@ Then measure the pin load when the leg unlatches, to see whether 5 N.m can reall
   startup transient.
 - Recorded leg feedback now shows position 0.00 mm from t = 0.5 s, no sag, no fault.
 - Headless results: see the chat summary. Rule for next time: if a run still fails, record `/br/hw/leg/*/feedback` first, do not guess.
+
+---
+
+## 12. Update: mecanum mission fixed
+
+Section 8's hypothesis (odometry slip) was wrong; see `ENGINEER_HANDBOOK.md` section 10. The cause was the heading: the plan's distance
+was measured along odom x, but the robot faces the opposite way at the ramp. `climb_manager.py` now measures along the heading at plan start.
+Verified headless: `.r.ps1 gz nav:=true wheels:=mecanum autostart:=true` ends with `DONE arrived on L1` and the robot on the transfer area.
