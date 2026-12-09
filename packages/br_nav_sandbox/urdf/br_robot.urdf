@@ -47,4 +47,56 @@
     <origin xyz="0.0 0.0 0.25" rpy="0 0 0"/>
   </joint>
 
+<!--Front ToF sensor--> # joint specifies the physical properties of object, link specifies how the objects move
+<link name="tof_front_link">
+  <visual>
+    <origin xyz="000" rpy="000"/>
+    <geometry>
+      <box size="0.015 0.020 0.010"/> #xyz, all dimensions in the file are just for simulation
+    </geometry>
+    <material name="br_cyan"/>
+  </visual>
+</link>
+
+<joint name ="tof_front_joint" type="fixed">
+  <parent link="base_link"/>
+    <child link="tof_front_link"/>
+    <origin xyz="0.0 0.0 0.25" rpy="0 0 0"/> # placeholder
+  </joint>
+
+<!--Middle ToF sensor--> 
+<link name="tof_middle_link">
+  <visual>
+    <origin xyz="000" rpy="000"/>
+    <geometry>
+      <box size="0.015 0.020 0.010"/> 
+    </geometry>
+    <material name="br_cyan"/>
+  </visual>
+</link>
+
+<joint name ="tof_middle_joint" type="fixed">
+  <parent link="base_link"/>
+    <child link="tof_front_link"/>
+    <origin xyz="0.0 0.0 0.25" rpy="0 0 0"/> # placeholder
+  </joint>
+
+<!--Back ToF sensor--> 
+<link name="tof_back_link">
+  <visual>
+    <origin xyz="000" rpy"000"/>
+    <geometry>
+      <box size="0.015 0.020 0.010"/> 
+    </geometry>
+    <material name="br_cyan"/>
+  </visual>
+</link>
+
+<joint name ="tof_back_joint" type="fixed">
+  <parent link="base_link"/>
+    <child link="tof_front_link"/>
+    <origin xyz="0.0 0.0 0.25" rpy="0 0 0"/> # placeholder
+  </joint>
 </robot>
+
+
