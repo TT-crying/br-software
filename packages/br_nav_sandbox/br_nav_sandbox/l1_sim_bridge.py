@@ -48,6 +48,7 @@ from std_msgs.msg import String
 from geometry_msgs.msg import PointStamped, TransformStamped, Twist
 from nav_msgs.msg import Odometry, Path
 from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg omport LaserScan, Range
 from visualization_msgs.msg import Marker, MarkerArray
 import tf2_ros
 
@@ -56,6 +57,7 @@ from br_nav_sandbox.arena_geometry import (
     build_exact_arena_primitives,
     get_arena_semantic_catalog,
     rgb_norm,
+
 )
 
 
@@ -583,6 +585,9 @@ class L1SimBridgeNode(Node):
 
         self.odom_pub = self.create_publisher(Odometry, '/odom', 10)
         self.scan_pub = self.create_publisher(LaserScan, '/scan', 10)
+       self.tof_front_link_pub= self.create_publisher(Range, '/tof/front/range', 10)
+       self.tof_mid_link_pub= self.create_publisher(Range, '/tof/mid/range', 10)
+       self.tof_rear_link_pub= self.create_publisher(Range, '/tof/rear/range', 10)
         self.arena_pub = self.create_publisher(MarkerArray, '/br_arena_markers', latched_qos)
         self.semantics_pub = self.create_publisher(String, '/br_arena_semantics', latched_qos)
         self.enemy_pub = self.create_publisher(MarkerArray, '/br_enemy_markers', 10)
@@ -594,6 +599,7 @@ class L1SimBridgeNode(Node):
         self._gz_node = gzt.Node() if GZ_POSE_SYNC_AVAILABLE else None
         self._tr_override_active: bool = False
         self._last_scan_meta: Optional[Tuple[float, float, List[float]]] = None
+
 
         # 3 Autonomous Match Robots (Rule 11.1): OUR TR, ENEMY BR, ENEMY TR
         self._match_robots_enabled: bool = True
@@ -614,6 +620,7 @@ class L1SimBridgeNode(Node):
         # 20 Hz kinematics + wheel-lift climber + TF timer, 10 Hz LiDAR scan timer
         self.odom_timer = self.create_timer(0.05, self._step_kinematics_and_tf)
         self.scan_timer = self.create_timer(0.10, self._publish_scan)
+       self.tof_timer = self.create_timer(0.05, self._publish_tof_ranges)
 
         self.get_logger().info(
             f'L1SimBridgeNode started at Start/Retry Zone (Red) ({self.x:.2f}, {self.y:.2f}, z={self.z:.2f}). '
@@ -1302,7 +1309,51 @@ class L1SimBridgeNode(Node):
         scan.ranges = ranges
         self.scan_pub.publish(scan)
 
+    def _publish_tof_ranges(self) -> None:
+        if not bool(self.get_parameter('publish_internal_tof').value):
+            return
 
+        r_min = float(self.get_parameter('tof_min_range').value)
+        r_max = float(self.get_parameter('tof_max_range').value)
+        now = self.get_clock().now().to_msg()
+
+        cos_y = math.cos(self.yaw)
+        sin_y = math.sin(self.yaw)
+        cos_p = math.cos(self.pitch)
+        sin_p = math.sin(self.pitch)
+
+        for frame_id, (ox, oy, oz), pub in self._tof_mounts:
+            # Rotate sensor mount from base_link into world (map) coordinates
+            rx = ox * cos_p + oz * sin_p
+            rz = -ox * sin_p + oz * cos_p
+            wx = self.x + rx * cos_y - oy * sin_y
+            wy = self.y + rx * sin_y + oy * cos_y
+            wz = self.z + rz
+
+            # Look up arena floor height directly beneath this ToF sensor
+            terrain_z, _, _ = compute_terrain_elevation(wx, wy, self.z)
+
+            # Distance from sensor along its downward-pointing beam to the floor
+            vertical_gap = wz - terrain_z
+            raw_range = vertical_gap / max(0.25, abs(cos_p))
+
+            msg = Range()
+            msg.header.stamp = now
+            msg.header.frame_id = frame_id
+            msg.radiation_type = Range.INFRARED
+            msg.field_of_view = 0.47   # ~27 deg VL53L1X FoV
+            msg.min_range = r_min
+            msg.max_range = r_max
+
+            if raw_range > r_max:
+                msg.range = float('inf')
+            elif raw_range < r_min:
+                msg.range = r_min
+            else:
+                msg.range = float(raw_range)
+
+            pub.publish(msg)
+       
 def main(args=None) -> None:
     rclpy.init(args=args)
     node = L1SimBridgeNode()
