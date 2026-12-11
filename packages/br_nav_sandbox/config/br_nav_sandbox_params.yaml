@@ -77,3 +77,16 @@ l1_sim_bridge:
     num_beams: 360
     range_min: 0.08
     range_max: 8.0
+
+  tof_mux_driver:
+    ros__parameters:
+      i2c_bus: 3
+      mux_address: 0x70
+      distance_mode: 1 #1=short (<=1.36 m) 2= long (<=4m)
+      timing_budget_ms: 33
+      poll_rate_hz: 30.0
+      front_channel: 0
+      mid_channel: 1
+      rear_channel: 2
+      
+    
